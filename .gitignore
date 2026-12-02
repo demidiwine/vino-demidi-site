@@ -13,3 +13,6 @@ dist/
 _backup-*
 *.tgz
 *.zip
+
+# Пакет git для перенесення репозиторію
+_repo.bundle
