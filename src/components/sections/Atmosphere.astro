@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import { Image, getImage } from 'astro:assets';
 import Button from '../ui/Button.astro';
 import { getSection } from '../../lib/content';
@@ -33,7 +34,7 @@ const items = await Promise.all(
               {item.video ? (
                 <video
                   class="atmo__media"
-                  src={item.video}
+                  src={url(item.video)}
                   poster={item.poster}
                   muted
                   loop

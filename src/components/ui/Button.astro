@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 interface Props {
   href: string;
   variant?: 'solid' | 'ghost' | 'light';
@@ -10,7 +11,7 @@ const ext = external || /^https?:/.test(href);
 ---
 
 <a
-  href={href}
+  href={url(href)}
   class:list={['btn', 'u-fill', `btn--${variant}`, { 'u-fill--wine': variant === 'solid' }, className]}
   {...ext ? { target: '_blank', rel: 'noopener' } : {}}
   data-magnetic

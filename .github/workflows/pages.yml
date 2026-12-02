@@ -1,0 +1,62 @@
+# Тимчасова публікація на GitHub Pages (поки не підключено demidi.wine на MiroHost).
+# Адреса: https://<власник>.github.io/<репозиторій>/
+# Сайт збирається в підпапку (BASE_PATH) і закритий від пошуковиків (npm run build:preview).
+# Увімкнення: Settings → Pages → Build and deployment → Source: GitHub Actions.
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Отримати код
+        uses: actions/checkout@v4
+
+      - name: Встановити Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Встановити залежності
+        run: npm ci
+
+      - name: Зібрати тестову версію (підпапка + noindex)
+        run: npm run build:preview
+        env:
+          SITE_URL: https://${{ github.repository_owner }}.github.io
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+      # GitHub Pages не повинен обробляти сайт через Jekyll (інакше ігноруються папки на «_», як-от _astro)
+      - name: Вимкнути Jekyll
+        run: touch dist/.nojekyll
+
+      - name: Підготувати артефакт для Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Опублікувати на GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

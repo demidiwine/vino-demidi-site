@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 /* Вікно подяки після успішного надсилання форми, з конфеті всередині картки.
    Відкривається подією: showThanks('order' | 'question' | 'subscribe', orderId) з lib/forms.ts */
 import { getSection } from '../../lib/content';
@@ -29,7 +30,7 @@ const texts = {
     <p class="thanks__text" id="thanks-text" data-thanks-text></p>
     <div class="thanks__actions">
       <button class="thanks__btn thanks__btn--solid u-fill u-fill--wine" type="button" data-thanks-close data-thanks-ok>{t.ok}</button>
-      <a class="thanks__btn u-fill" href={t.order.link.href} data-thanks-link hidden>{t.order.link.label}</a>
+      <a class="thanks__btn u-fill" href={url(t.order.link.href)} data-thanks-link hidden>{t.order.link.label}</a>
     </div>
   </div>
 </dialog>

@@ -1,5 +1,6 @@
 ---
 import { getSection } from '../../lib/content';
+import { url } from '../../lib/url';
 
 const t = await getSection('cart');
 // Підписи для рядків кошика, які малюються в JS (шухляда і сторінка /cart/)
@@ -28,7 +29,7 @@ const labels = {
       <div class="drawer__empty" data-cart-empty>
         <p class="drawer__empty-title">{t.empty.title}</p>
         <p class="drawer__empty-text">{t.empty.text}</p>
-        <a class="drawer__btn u-fill" href={t.empty.cta.href}>{t.empty.cta.label}</a>
+        <a class="drawer__btn u-fill" href={url(t.empty.cta.href)}>{t.empty.cta.label}</a>
       </div>
     </div>
 
@@ -37,7 +38,7 @@ const labels = {
         <span>{t.drawer.subtotal}</span>
         <strong data-cart-total></strong>
       </p>
-      <a class="drawer__btn drawer__btn--solid u-fill u-fill--wine" href={t.drawer.checkout.href}>{t.drawer.checkout.label}</a>
+      <a class="drawer__btn drawer__btn--solid u-fill u-fill--wine" href={url(t.drawer.checkout.href)}>{t.drawer.checkout.label}</a>
       <button class="drawer__btn u-fill" type="button" data-cart-close>{t.drawer.continue}</button>
     </footer>
   </aside>
@@ -295,6 +296,7 @@ const labels = {
     MAX_QTY,
     type CartItem,
   } from '../../lib/cart';
+  import { url } from '../../lib/url';
 
   const drawer = document.querySelector<HTMLElement>('[data-cart-drawer]');
   const panel = drawer?.querySelector<HTMLElement>('[data-cart-panel]');
@@ -310,7 +312,7 @@ const labels = {
     const id = `qty-${scope}-${i.slug}`;
     return `<li class="cart-line" data-slug="${i.slug}">
       <img class="cart-line__img" src="${escapeHtml(i.image)}" alt="" width="64" height="80" loading="lazy" />
-      <div><a class="cart-line__name" href="/wines/${i.slug}/">${name}</a><p class="cart-line__price">${formatUAH(i.price)}</p></div>
+      <div><a class="cart-line__name" href="${url(`/wines/${i.slug}/`)}">${name}</a><p class="cart-line__price">${formatUAH(i.price)}</p></div>
       <p class="cart-line__sum">${formatUAH(i.price * i.qty)}</p>
       <div class="cart-line__controls">
         <div class="cart-line__qty">

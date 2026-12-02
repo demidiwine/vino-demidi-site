@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from '../ui/Button.astro';
@@ -45,7 +46,7 @@ if (!wine || !second) throw new Error('Limited: wine reference not found');
       />
     </div>
 
-    <a class="limited__second" href={`/wines/${second.id}`} data-reveal>
+    <a class="limited__second" href={url(`/wines/${second.id}`)} data-reveal>
       <Image class="limited__second-img" src={second.data.image} alt={second.data.imageAlt} widths={[180]} sizes="6rem" />
       <span class="limited__second-body">
         <span class="limited__second-eyebrow">{t.second.eyebrow}</span>

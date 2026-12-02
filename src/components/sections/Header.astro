@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import Logo from '../ui/Logo.astro';
 import CartIcon from '../ui/CartIcon.astro';
 import { getSection } from '../../lib/content';
@@ -13,24 +14,24 @@ const cart = await getSection('cart');
 
 <header class:list={['header', { 'is-over-hero': overHero }]} id="site-header" data-header>
   <div class="header__inner">
-    <a class="header__logo" href="/" aria-label={site.name}>
+    <a class="header__logo" href={url('/')} aria-label={site.name}>
       <Logo class="header__mark" label={site.name} />
     </a>
 
     <nav class="header__nav" aria-label={site.menuLabel}>
       <ul>
-        {site.nav.map((item) => <li><a href={item.href} class="header__link">{item.label}</a></li>)}
+        {site.nav.map((item) => <li><a href={url(item.href)} class="header__link">{item.label}</a></li>)}
       </ul>
     </nav>
 
     <div class="header__actions">
 
-      <a class="cart-btn" href="/cart/" data-cart-open data-label={cart.headerLabel} aria-label={cart.headerLabel}>
+      <a class="cart-btn" href={url('/cart/')} data-cart-open data-label={cart.headerLabel} aria-label={cart.headerLabel}>
         <CartIcon size={22} />
         <span class="cart-btn__count" data-cart-count hidden>0</span>
       </a>
 
-      <a class="header__cta u-fill" href={site.cta.href}>{site.cta.label}</a>
+      <a class="header__cta u-fill" href={url(site.cta.href)}>{site.cta.label}</a>
 
       <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" data-burger>
         <span class="visually-hidden" data-burger-label data-open={site.menuLabel} data-close={site.closeLabel}>{site.menuLabel}</span>
@@ -45,7 +46,7 @@ const cart = await getSection('cart');
       <ul class="menu__list">
         {site.nav.map((item, i) => (
           <li>
-            <a href={item.href} class="menu__link" data-menu-link>
+            <a href={url(item.href)} class="menu__link" data-menu-link>
               <span class="menu__index">0{i + 1}</span>
               {item.label}
             </a>
@@ -57,7 +58,7 @@ const cart = await getSection('cart');
       <a href={site.phoneHref}>{site.phone}</a>
       <a href={site.instagram.href} target="_blank" rel="noopener">{site.instagram.label}</a>
     </div>
-    <a class="menu__logo" href="/" aria-label={site.name} data-menu-link>
+    <a class="menu__logo" href={url('/')} aria-label={site.name} data-menu-link>
       <Logo class="menu__mark" label={site.name} />
     </a>
   </div>

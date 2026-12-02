@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import { getSection, inlineLinks } from '../../lib/content';
 import Honeypot from '../ui/Honeypot.astro';
 
@@ -20,7 +21,7 @@ const c = t.checkout;
     <div class="cartpage__empty" data-cart-empty hidden>
       <p class="cartpage__empty-title">{t.empty.title}</p>
       <p>{t.empty.text}</p>
-      <a class="cartpage__btn u-fill u-fill--wine cartpage__btn--solid" href={t.empty.cta.href}>{t.empty.cta.label}</a>
+      <a class="cartpage__btn u-fill u-fill--wine cartpage__btn--solid" href={url(t.empty.cta.href)}>{t.empty.cta.label}</a>
     </div>
 
     <!-- Подяка після замовлення -->
@@ -29,7 +30,7 @@ const c = t.checkout;
       <p data-done-text data-text={t.success.text} data-mailto={t.success.mailtoText}></p>
       <h2 class="cartpage__h2">{t.success.summaryTitle}</h2>
       <ul class="cartpage__done-list" data-done-list></ul>
-      <a class="cartpage__btn u-fill u-fill--wine cartpage__btn--solid" href={t.success.cta.href}>{t.success.cta.label}</a>
+      <a class="cartpage__btn u-fill u-fill--wine cartpage__btn--solid" href={url(t.success.cta.href)}>{t.success.cta.label}</a>
     </div>
 
     <div class="cartpage__grid" data-cart-filled data-cart-main hidden>

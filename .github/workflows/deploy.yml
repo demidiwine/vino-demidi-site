@@ -12,9 +12,12 @@
 name: Deploy to MiroHost
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch: # ручний запуск: вкладка Actions → Deploy to MiroHost → Run workflow
+  # Поки FTP-секрети не додано, публікація на MiroHost запускається лише вручну
+  # (вкладка Actions → Deploy to MiroHost → Run workflow).
+  # Після додавання секретів і підключення demidi.wine розкоментуйте push, щоб сайт оновлювався сам:
+  # push:
+  #   branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: deploy-mirohost

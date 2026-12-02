@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import { Image, getImage } from 'astro:assets';
 import CartIcon from '../ui/CartIcon.astro';
 import QtyStepper from '../ui/QtyStepper.astro';
@@ -56,7 +57,7 @@ const specs = [
     </div>
 
     <div class="wine__info">
-      <a class="wine__back" href={t.back.href}>← {t.back.label}</a>
+      <a class="wine__back" href={url(t.back.href)}>← {t.back.label}</a>
       <p class="eyebrow" data-wine-in>
         {list.colorLabels[w.color]}{w.vintage && ` · ${w.vintage}`} · {w.volume}
       </p>

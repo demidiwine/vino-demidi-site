@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import Logo from '../ui/Logo.astro';
 import { getSection } from '../../lib/content';
 
@@ -16,12 +17,12 @@ const year = new Date().getFullYear();
 
     <nav class="footer__col" aria-label={t.navTitle}>
       <h2 class="footer__heading">{t.navTitle}</h2>
-      <ul>{site.nav.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+      <ul>{site.nav.map((i) => <li><a href={url(i.href)}>{i.label}</a></li>)}</ul>
     </nav>
 
     <nav class="footer__col" aria-label={t.legalTitle}>
       <h2 class="footer__heading">{t.legalTitle}</h2>
-      <ul>{site.legal.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+      <ul>{site.legal.map((i) => <li><a href={url(i.href)}>{i.label}</a></li>)}</ul>
     </nav>
 
     <div class="footer__col">

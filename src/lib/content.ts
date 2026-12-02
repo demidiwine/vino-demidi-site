@@ -1,4 +1,5 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { url } from './url';
 
 type PageData = CollectionEntry<'pages'>['data'];
 export type SectionName = PageData['section'];
@@ -30,6 +31,6 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
  *  Посилання відкриваються в новій вкладці, щоб не втратити заповнену форму. */
 export function inlineLinks(text: string) {
   return esc(text).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label: string, href: string) =>
-    /^(\/|https?:|mailto:)/.test(href) ? `<a href="${href}" target="_blank" rel="noopener">${label}</a>` : label,
+    /^(\/|https?:|mailto:)/.test(href) ? `<a href="${url(href)}" target="_blank" rel="noopener">${label}</a>` : label,
   );
 }
