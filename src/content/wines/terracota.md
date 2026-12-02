@@ -1,5 +1,6 @@
 ---
 name: "Терракота"
+slug: terracota
 fullName: "Вино ординарне витримане столове сухе біле Терракота Vino Demidi 2024"
 tagline: "Біле, що розкривається шарами: дуб, акація й амфора"
 color: white
@@ -18,7 +19,7 @@ pairing:
   - "Запечена риба та морепродукти"
   - "Страви з грибами або трюфелем"
 badge: "Лише 500 пляшок"
-image: ../../assets/images/wines/terracota.png
+image: /images/wines/terracota.png
 imageAlt: "Пляшка білого вина «Терракота» Vino Demidi"
 order: 6
 ---

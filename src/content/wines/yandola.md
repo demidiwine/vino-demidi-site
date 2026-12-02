@@ -1,5 +1,6 @@
 ---
 name: "Яндола"
+slug: yandola
 fullName: "Вино ординарне столове спеціального типу сухе біле Яндола Vino Demidi 2024"
 tagline: "Амфора, французький дуб і біле, яке дивує"
 color: white
@@ -16,7 +17,7 @@ pairing:
   - "Риба"
   - "Біле м’ясо"
   - "Свіжі салати"
-image: ../../assets/images/wines/yandola.png
+image: /images/wines/yandola.png
 imageAlt: "Пляшка білого вина «Яндола» Vino Demidi"
 order: 7
 ---

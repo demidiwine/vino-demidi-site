@@ -1,5 +1,6 @@
 ---
 name: "Каберне-Мерло"
+slug: cabernet-merlot
 fullName: "Вино столове витримане сухе червоне Каберне-Мерло Vino Demidi"
 tagline: "Повнотілий купаж із бархатистими танінами"
 color: red
@@ -17,7 +18,7 @@ pairing:
   - "Стейк"
   - "Барбекю"
   - "М’ясні рагу"
-image: ../../assets/images/wines/cabernet-merlot.png
+image: /images/wines/cabernet-merlot.png
 imageAlt: "Пляшка червоного вина «Каберне-Мерло» Vino Demidi"
 order: 11
 ---

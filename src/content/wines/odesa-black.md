@@ -1,5 +1,6 @@
 ---
 name: "Одеський чорний"
+slug: odesa-black
 fullName: "Вино ординарне витримане столове сухе сортове червоне Одеський чорний Vino Demidi"
 tagline: "Спадщина українського виноробства в келиху"
 color: red
@@ -20,7 +21,7 @@ pairing:
 badge: "New"
 awards:
   - "Ukrainian Wine Awards 2026"
-image: ../../assets/images/wines/odesa-black.png
+image: /images/wines/odesa-black.png
 imageAlt: "Пляшка червоного вина «Одеський чорний» Vino Demidi"
 order: 3
 ---

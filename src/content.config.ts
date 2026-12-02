@@ -1,28 +1,33 @@
 import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+/* Шлях до картинки з public/images, як його записує адмінка: «/images/…». */
+const image = () =>
+  z.string().regex(/^\/images\/.+\.(jpe?g|png|webp|avif|gif)$/i, 'Шлях має починатися з /images/ і вести на картинку');
+
 /* ---------- Вина: один файл = одне вино ---------- */
 const wines = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/wines' }),
-  schema: ({ image }) =>
-    z.object({
+  schema: z.object({
       name: z.string(),
+      // адреса сторінки /wines/<slug>/ (glob-лоадер бере її як id); збігається з назвою файлу
+      slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug: лише малі латинські літери, цифри та дефіс'),
       fullName: z.string(),
       tagline: z.string(),
       color: z.enum(['red', 'white', 'rose']),
       sweetness: z.string(),
-      vintage: z.number().int().optional(),
+      vintage: z.number().int().nullish(),
       price: z.number(),
       volume: z.string(),
       abv: z.string(),
       grapes: z.string(),
       aroma: z.string(),
       taste: z.string(),
-      aging: z.string().optional(),
-      serving: z.string().optional(),
-      pairing: z.array(z.string()).default([]),
-      badge: z.string().optional(),
-      awards: z.array(z.string()).default([]),
+      aging: z.string().nullish(),
+      serving: z.string().nullish(),
+      pairing: z.array(z.string()).nullish().transform((v) => v ?? []),
+      badge: z.string().nullish(),
+      awards: z.array(z.string()).nullish().transform((v) => v ?? []),
       image: image(),
       imageAlt: z.string(),
       order: z.number(),
@@ -34,7 +39,7 @@ const legal = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/legal' }),
   schema: z.object({
     title: z.string(),
-    subtitle: z.string().optional(),
+    subtitle: z.string().nullish(),
     description: z.string(),
     order: z.number(),
   }),
@@ -45,8 +50,7 @@ const link = z.object({ label: z.string(), href: z.string() });
 
 const pages = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/pages' }),
-  schema: ({ image }) =>
-    z.discriminatedUnion('section', [
+  schema: z.discriminatedUnion('section', [
       z.object({
         section: z.literal('site'),
         name: z.string(),
@@ -192,6 +196,7 @@ const pages = defineCollection({
           firstName: z.string(),
           lastName: z.string(),
           phone: z.string(),
+          phonePlaceholder: z.string(),
           email: z.string(),
           delivery: z.string(),
           deliveryOptions: z.array(z.object({ value: z.enum(['np-branch', 'np-courier', 'pickup']), label: z.string() })),
@@ -277,7 +282,7 @@ const pages = defineCollection({
         lead: z.string(),
         items: z.array(
           z.object({
-            video: z.string().optional(),
+            video: z.string().nullish(),
             image: image(),
             alt: z.string(),
             caption: z.string(),

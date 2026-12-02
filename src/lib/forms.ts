@@ -18,7 +18,6 @@ export const SHEETS_ENDPOINT =
 export const FORM_ENDPOINT = SHEETS_ENDPOINT;
 export const SUBSCRIBE_ENDPOINT = SHEETS_ENDPOINT;
 export const ORDER_ENDPOINT = SHEETS_ENDPOINT;
-export const ORDER_EMAIL = 'vino.demidi@gmail.com';
 
 export type FormType = 'order' | 'question' | 'subscribe';
 

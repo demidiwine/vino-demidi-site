@@ -13,8 +13,8 @@
     { "value": 11, "suffix": "", "label": "вин у колекції" },
     { "value": 2017, "suffix": "", "label": "рік, коли ми висадили першу лозу" }
   ],
-  "image": "../../assets/images/vineyard.jpg",
+  "image": "/images/vineyard.jpg",
   "imageAlt": "Ряди виноградної лози під яскравим сонячним небом",
-  "detail": "../../assets/images/gallery/saperavi-table.jpg",
+  "detail": "/images/gallery/saperavi-table.jpg",
   "detailAlt": "Пляшка Сапераві Vino Demidi на вишиваному рушнику з гроном червоного винограду"
 }

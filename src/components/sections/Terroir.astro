@@ -1,4 +1,5 @@
 ---
+import { img } from '../../lib/images';
 import { Image } from 'astro:assets';
 import { getSection } from '../../lib/content';
 
@@ -23,7 +24,7 @@ const drum = (value: number) =>
       <div class="terroir__frame" data-terroir-frame>
         <Image
           class="terroir__img"
-          src={t.image}
+          src={img(t.image)}
           alt={t.imageAlt}
           widths={[480, 800, 1200]}
           sizes="(min-width: 1024px) 42vw, 92vw"
@@ -31,7 +32,7 @@ const drum = (value: number) =>
         />
       </div>
       <div class="terroir__detail" data-terroir-detail>
-        <Image class="terroir__detail-img" src={t.detail} alt={t.detailAlt} widths={[320, 520]} sizes="(min-width: 1024px) 16vw, 40vw" />
+        <Image class="terroir__detail-img" src={img(t.detail)} alt={t.detailAlt} widths={[320, 520]} sizes="(min-width: 1024px) 16vw, 40vw" />
       </div>
     </div>
 

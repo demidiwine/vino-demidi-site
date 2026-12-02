@@ -1,5 +1,6 @@
 ---
 name: "Рислінг"
+slug: riesling
 fullName: "Вино сортове сухе біле Рислінг Vino Demidi 2025"
 tagline: "Свіжість, яка не втомлює"
 color: white
@@ -17,7 +18,7 @@ pairing:
   - "Риба"
   - "Морепродукти"
   - "Легкі вечері з друзями"
-image: ../../assets/images/wines/riesling.png
+image: /images/wines/riesling.png
 imageAlt: "Пляшка білого вина «Рислінг» Vino Demidi"
 order: 10
 ---

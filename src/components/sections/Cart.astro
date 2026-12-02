@@ -75,6 +75,7 @@ const pr = t.payReturn;
           data-note-card={c.noteCard}
           data-submit-manager={c.submit}
           data-submit-card={c.submitCard}
+          data-email={site.email}
           data-subject={c.mailSubject}
           data-labels={JSON.stringify({
             order: c.orderLabel,
@@ -104,7 +105,7 @@ const pr = t.payReturn;
             </div>
             <div class="cfield">
               <label for="co-phone">{c.phone} <span aria-hidden="true">*</span></label>
-              <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern={PHONE_PATTERN} required placeholder="+38 0__ ___ __ __" />
+              <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern={PHONE_PATTERN} required placeholder={c.phonePlaceholder} />
             </div>
             <div class="cfield">
               <label for="co-email">{c.email}</label>
@@ -487,7 +488,6 @@ const pr = t.payReturn;
   import { getCart, clearCart, cartTotal, formatUAH, escapeHtml, type CartItem } from '../../lib/cart';
   import {
     ORDER_ENDPOINT,
-    ORDER_EMAIL,
     postForm,
     openMailto,
     isBot,
@@ -653,7 +653,7 @@ const pr = t.payReturn;
     } else {
       viaMail = true;
       const body = orderText(items, data, deliveryLabel, L);
-      openMailto(ORDER_EMAIL, `${d.subject} — ${data.firstName} ${data.lastName}`, body);
+      openMailto(d.email!, `${d.subject} — ${data.firstName} ${data.lastName}`, body);
     }
 
     form.reset();

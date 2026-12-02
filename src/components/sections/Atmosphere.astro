@@ -1,4 +1,5 @@
 ---
+import { img } from '../../lib/images';
 import { url } from '../../lib/url';
 import { Image, getImage } from 'astro:assets';
 import Button from '../ui/Button.astro';
@@ -8,7 +9,7 @@ const t = await getSection('atmosphere');
 const items = await Promise.all(
   t.items.map(async (item) => ({
     ...item,
-    poster: item.video ? (await getImage({ src: item.image, width: 540, format: 'webp' })).src : undefined,
+    poster: item.video ? (await getImage({ src: img(item.image), width: 540, format: 'webp' })).src : undefined,
   })),
 );
 ---
@@ -44,7 +45,7 @@ const items = await Promise.all(
                   data-atmo-video
                 />
               ) : (
-                <Image class="atmo__media" src={item.image} alt={item.alt} widths={[360, 540, 720]} sizes="(min-width: 1024px) 24vw, 70vw" />
+                <Image class="atmo__media" src={img(item.image)} alt={item.alt} widths={[360, 540, 720]} sizes="(min-width: 1024px) 24vw, 70vw" />
               )}
               <figcaption class="atmo__caption">{item.caption}</figcaption>
             </figure>

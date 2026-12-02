@@ -3,11 +3,12 @@ import Logo from '../ui/Logo.astro';
 import { getSection } from '../../lib/content';
 
 const t = await getSection('preloader');
+const site = await getSection('site');
 ---
 
 <div class="preloader" id="preloader" role="status" aria-label={t.label}>
   <div class="preloader__stage">
-    <Logo id="preloader-logo" class="preloader__logo" label="Vino Demidi" />
+    <Logo id="preloader-logo" class="preloader__logo" label={site.name} />
   </div>
   <button class="preloader__skip" type="button" data-skip>{t.skip}</button>
 </div>

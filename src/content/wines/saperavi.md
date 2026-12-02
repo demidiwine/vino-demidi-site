@@ -1,5 +1,6 @@
 ---
 name: "Сапераві"
+slug: saperavi
 fullName: "Вино ординарне витримане столове сухе сортове червоне Сапераві Vino Demidi 2024"
 tagline: "Сила, яку вдалося приборкати"
 color: red
@@ -17,7 +18,7 @@ pairing:
   - "Ягня та дичина"
   - "Овочі на грилі"
   - "Витримані сири"
-image: ../../assets/images/wines/saperavi.png
+image: /images/wines/saperavi.png
 imageAlt: "Пляшка червоного вина «Сапераві» Vino Demidi"
 order: 4
 ---

@@ -3,11 +3,12 @@ import Logo from '../ui/Logo.astro';
 import { getSection } from '../../lib/content';
 
 const t = await getSection('agegate');
+const site = await getSection('site');
 ---
 
 <div class="gate" id="age-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
   <div class="gate__panel">
-    <Logo class="gate__logo" />
+    <Logo class="gate__logo" label={site.name} />
     <p class="eyebrow gate__eyebrow">{t.eyebrow}</p>
     <h2 class="gate__title" id="gate-title">{t.title}</h2>
     <p class="gate__text" data-gate-text>{t.text}</p>

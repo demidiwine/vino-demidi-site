@@ -47,6 +47,7 @@
     "firstName": "Імʼя",
     "lastName": "Прізвище",
     "phone": "Телефон",
+    "phonePlaceholder": "+38 0__ ___ __ __",
     "email": "Email",
     "delivery": "Доставка",
     "deliveryOptions": [

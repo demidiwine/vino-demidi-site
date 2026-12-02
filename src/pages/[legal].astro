@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { getSection } from '../lib/content';
 import LegalContent from '../components/sections/LegalContent.astro';
 
 export async function getStaticPaths() {
@@ -8,9 +9,10 @@ export async function getStaticPaths() {
   return pages.map((page) => ({ params: { legal: page.id }, props: { page } }));
 }
 
+const site = await getSection('site');
 const { page } = Astro.props;
 ---
 
-<Base title={`${page.data.title} — Vino Demidi`} description={page.data.description}>
+<Base title={`${page.data.title} — ${site.name}`} description={page.data.description}>
   <LegalContent page={page} />
 </Base>

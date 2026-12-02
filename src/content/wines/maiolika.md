@@ -1,5 +1,6 @@
 ---
 name: "Майоліка"
+slug: maiolika
 fullName: "Вино ординарне столове сухе рожеве Майоліка Vino Demidi 2025"
 tagline: "Колір, який повертається в життя"
 color: rose
@@ -21,7 +22,7 @@ pairing:
   - "Біла риба"
 awards:
   - "Wine&Spirits Ukraine 2026"
-image: ../../assets/images/wines/maiolika.png
+image: /images/wines/maiolika.png
 imageAlt: "Пляшка рожевого вина «Майоліка» Vino Demidi"
 order: 8
 ---

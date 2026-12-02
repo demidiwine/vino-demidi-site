@@ -1,5 +1,6 @@
 ---
 name: "Буккеро"
+slug: bukkero
 fullName: "Вино ординарне витримане столове сухе червоне Буккеро Vino Demidi 2024"
 tagline: "Ув’ялений виноград, дуб і колір, що межує з чорним"
 color: red
@@ -20,7 +21,7 @@ pairing:
 badge: "Лімітований реліз"
 awards:
   - "Wine&Spirits Ukraine 2026"
-image: ../../assets/images/wines/bukkero.png
+image: /images/wines/bukkero.png
 imageAlt: "Пляшка червоного вина «Буккеро» Vino Demidi"
 order: 1
 ---

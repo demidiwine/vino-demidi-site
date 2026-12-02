@@ -1,5 +1,6 @@
 ---
 name: "Дажб"
+slug: dazhb
 fullName: "Вино ординарне столове спеціального типу солодке біле Дажб Vino Demidi"
 tagline: "Сонце, що залишилось у вині"
 color: white
@@ -19,7 +20,7 @@ pairing:
   - "Кремові десерти"
   - "Темний шоколад"
 badge: "New"
-image: ../../assets/images/wines/dazhb.png
+image: /images/wines/dazhb.png
 imageAlt: "Пляшка білого вина «Дажб» Vino Demidi"
 order: 5
 ---

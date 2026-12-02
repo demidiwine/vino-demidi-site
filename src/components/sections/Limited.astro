@@ -1,4 +1,5 @@
 ---
+import { img } from '../../lib/images';
 import { url } from '../../lib/url';
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
@@ -38,7 +39,7 @@ if (!wine || !second) throw new Error('Limited: wine reference not found');
       <span class="limited__halo" aria-hidden="true"></span>
       <Image
         class="limited__bottle"
-        src={wine.data.image}
+        src={img(wine.data.image)}
         alt={wine.data.imageAlt}
         widths={[300, 380]}
         sizes="(min-width: 1024px) 22vw, 50vw"
@@ -47,7 +48,7 @@ if (!wine || !second) throw new Error('Limited: wine reference not found');
     </div>
 
     <a class="limited__second" href={url(`/wines/${second.id}`)} data-reveal>
-      <Image class="limited__second-img" src={second.data.image} alt={second.data.imageAlt} widths={[180]} sizes="6rem" />
+      <Image class="limited__second-img" src={img(second.data.image)} alt={second.data.imageAlt} widths={[180]} sizes="6rem" />
       <span class="limited__second-body">
         <span class="limited__second-eyebrow">{t.second.eyebrow}</span>
         <span class="limited__second-title">{t.second.title}</span>

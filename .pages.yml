@@ -1,0 +1,1600 @@
+# Pages CMS — адмінка сайту Vino Demidi (https://app.pagescms.org)
+# Тексти: src/content/**, зображення: public/images (на сайті — /images/…).
+# Кожне збереження в адмінці — це коміт у main; GitHub Actions сам перезбирає сайт за 1–2 хв.
+media:
+- name: images
+  label: Зображення
+  input: public/images
+  output: /images
+  categories:
+  - image
+  rename: safe
+settings:
+  content:
+    merge: true
+  commit:
+    templates:
+      create: 'Адмінка: додано {path}'
+      update: 'Адмінка: змінено {path}'
+      delete: 'Адмінка: видалено {path}'
+      rename: 'Адмінка: перейменовано {oldPath} → {newPath}'
+content:
+- name: wines-list
+  label: Вина (картки товарів)
+  type: collection
+  path: src/content/wines
+  icon: WineGlass
+  filename:
+    template: '{slug}.md'
+    field: false
+  create:
+    label: Додати вино
+  view:
+    fields:
+    - name
+    - color
+    - price
+    - order
+    primary: name
+    sort:
+    - order
+    - name
+    - price
+    search:
+    - name
+    - fullName
+    default:
+      sort: order
+      order: asc
+  fields:
+  - name: name
+    label: Назва вина
+    type: string
+    required: true
+    description: Як на етикетці, напр. Каолін
+  - name: slug
+    label: Адреса сторінки (латиницею)
+    type: string
+    required: true
+    description: Тільки малі латинські літери, цифри й дефіс, напр. kaolin. Стає адресою сторінки /wines/kaolin/. Після публікації краще не змінювати.
+    pattern:
+      regex: ^[a-z0-9]+(-[a-z0-9]+)*$
+      message: Лише малі латинські літери, цифри та дефіс, напр. odesa-black
+  - name: fullName
+    label: Повна назва
+    type: string
+    required: true
+    description: Напр. Вино столове сухе біле Каолін Vino Demidi
+  - name: tagline
+    label: Короткий опис (на картці)
+    type: string
+    required: true
+  - name: color
+    label: Колір
+    type: select
+    required: true
+    options:
+      values:
+      - value: red
+        label: Червоне
+      - value: white
+        label: Біле
+      - value: rose
+        label: Рожеве
+  - name: sweetness
+    label: Солодкість
+    type: string
+    required: true
+    description: Напр. Сухе, Напівсолодке
+  - name: vintage
+    label: Рік урожаю
+    type: number
+    description: Можна залишити порожнім
+  - name: price
+    label: Ціна, ₴
+    type: number
+    required: true
+    description: Тільки число. 0 — вино не можна додати в кошик («Немає в наявності»)
+  - name: volume
+    label: Об’єм
+    type: string
+    required: true
+    description: Напр. 0,75 л
+  - name: abv
+    label: Міцність
+    type: string
+    required: true
+    description: Напр. 13,5%
+  - name: grapes
+    label: Сорти винограду
+    type: string
+    required: true
+  - name: aroma
+    label: Аромат
+    type: text
+    required: true
+  - name: taste
+    label: Смак
+    type: text
+    required: true
+  - name: aging
+    label: Витримка
+    type: string
+  - name: serving
+    label: Температура подачі
+    type: string
+    description: Напр. 12–13°C
+  - name: pairing
+    label: Поєднання зі стравами
+    type: string
+    list: true
+    description: Кожна страва окремим пунктом. Іконка підбирається сама за словом (риба, сир, м’ясо, шоколад…)
+  - name: awards
+    label: Нагороди
+    type: string
+    list: true
+    description: Назва конкурсу й рік, напр. Wine&Spirits Ukraine 2024
+  - name: badge
+    label: Позначка (необов’язково)
+    type: string
+  - name: image
+    label: Фото пляшки
+    type: image
+    required: true
+    description: PNG з прозорим фоном, вертикальне, приблизно 800×1600 px
+    options:
+      path: public/images/wines
+  - name: imageAlt
+    label: Опис фото (для незрячих і пошуковиків)
+    type: string
+    required: true
+    description: Напр. Пляшка білого вина «Каолін» Vino Demidi
+  - name: order
+    label: Порядок у каталозі
+    type: number
+    required: true
+    description: Менше число — вище в списку
+  - name: body
+    label: Про вино (текст на сторінці вина)
+    type: rich-text
+    options:
+      format: markdown
+      media: false
+    description: Виділіть важливі слова жирним (кнопка B)
+- name: site-group
+  label: 'Загальне: контакти, форми, вікна'
+  type: group
+  items:
+  - name: page-site
+    label: Контакти, меню, назва сайту
+    type: file
+    path: src/content/pages/site.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: name
+      label: Назва виноробні
+      type: string
+    - name: title
+      label: Заголовок сайту (вкладка браузера, Google)
+      type: string
+    - name: description
+      label: Опис сайту для Google і соцмереж
+      type: text
+    - name: skipLink
+      label: Посилання «Перейти до вмісту» (для клавіатури)
+      type: string
+    - name: nav
+      label: Пункти меню
+      type: object
+      fields:
+      - name: label
+        label: Текст
+        type: string
+      - name: href
+        label: Посилання (адреса)
+        type: string
+        description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{index}. {label}'
+    - name: cta
+      label: Кнопка в шапці
+      type: object
+      fields:
+      - name: label
+        label: Текст
+        type: string
+      - name: href
+        label: Посилання (адреса)
+        type: string
+        description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: menuLabel
+      label: Текст кнопки «Меню» (мобільна версія)
+      type: string
+    - name: closeLabel
+      label: Текст кнопки «Закрити» меню
+      type: string
+    - name: phone
+      label: Телефон (як показувати на сайті)
+      type: string
+    - name: phoneHref
+      label: Телефон для дзвінка (формат tel:+380…)
+      type: string
+      description: Тільки цифри з кодом країни, напр. tel:+380504033569
+    - name: email
+      label: Email
+      type: string
+    - name: address
+      label: Адреса
+      type: string
+    - name: hours
+      label: Години роботи
+      type: string
+    - name: instagram
+      label: Instagram
+      type: object
+      fields:
+      - name: label
+        label: Назва акаунта
+        type: string
+      - name: href
+        label: Посилання (адреса)
+        type: string
+        description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: mapEmbed
+      label: Адреса карти Google для вставки
+      type: string
+      description: Google Maps → Поділитися → Вбудувати карту → скопіюйте адресу з src="…"
+    - name: mapLink
+      label: Посилання «Прокласти маршрут» (Google Maps)
+      type: string
+    - name: legal
+      label: Документи (посилання внизу сайту)
+      type: object
+      fields:
+      - name: label
+        label: Текст
+        type: string
+      - name: href
+        label: Посилання (адреса)
+        type: string
+        description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{index}. {label}'
+    icon: FileEdit
+    operations: false
+  - name: page-footer
+    label: Підвал сайту
+    type: file
+    path: src/content/pages/footer.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: tagline
+      label: Короткий опис під логотипом
+      type: text
+    - name: navTitle
+      label: Заголовок колонки меню
+      type: string
+    - name: legalTitle
+      label: Заголовок колонки документів
+      type: string
+    - name: contactTitle
+      label: Заголовок колонки контактів
+      type: string
+    - name: rights
+      label: Текст про права
+      type: string
+    - name: notice
+      label: Попередження внизу
+      type: text
+    icon: FileEdit
+    operations: false
+  - name: page-agegate
+    label: Вікно «Вам є 18?»
+    type: file
+    path: src/content/pages/agegate.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: title
+      label: Питання про вік
+      type: string
+    - name: text
+      label: Пояснення
+      type: text
+    - name: confirm
+      label: Кнопка «Так, мені є 18»
+      type: string
+    - name: deny
+      label: Кнопка «Ні»
+      type: string
+    - name: denied
+      label: Текст для тих, кому немає 18
+      type: text
+    icon: FileEdit
+    operations: false
+  - name: page-preloader
+    label: Заставка під час завантаження
+    type: file
+    path: src/content/pages/preloader.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: label
+      label: Текст для незрячих під час завантаження
+      type: string
+    - name: skip
+      label: Текст кнопки «Пропустити»
+      type: string
+    icon: FileEdit
+    operations: false
+  - name: page-question-form
+    label: Форма «Поставте запитання»
+    type: file
+    path: src/content/pages/question-form.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: title
+      label: Заголовок
+      type: string
+    - name: lead
+      label: Вступний текст
+      type: text
+    - name: fields
+      label: Поля форми
+      type: object
+      fields:
+      - name: name
+        label: Поле «Ім’я»
+        type: object
+        fields:
+        - name: label
+          label: Підпис поля
+          type: string
+        - name: placeholder
+          label: Підказка в порожньому полі
+          type: string
+      - name: phone
+        label: Поле «Телефон»
+        type: object
+        fields:
+        - name: label
+          label: Підпис поля
+          type: string
+        - name: placeholder
+          label: Підказка в порожньому полі
+          type: string
+      - name: email
+        label: Поле «Email»
+        type: object
+        fields:
+        - name: label
+          label: Підпис поля
+          type: string
+        - name: placeholder
+          label: Підказка в порожньому полі
+          type: string
+      - name: message
+        label: Поле «Повідомлення»
+        type: object
+        fields:
+        - name: label
+          label: Підпис поля
+          type: string
+        - name: placeholder
+          label: Підказка в порожньому полі
+          type: string
+    - name: consent
+      label: Текст згоди (біля галочки)
+      type: text
+      description: 'Посилання всередині тексту пишеться так: [текст](/адреса/)'
+    - name: submit
+      label: Текст кнопки «Надіслати»
+      type: string
+    - name: sending
+      label: Текст під час надсилання
+      type: string
+    - name: success
+      label: Повідомлення про успіх
+      type: string
+    - name: mailtoSuccess
+      label: Повідомлення, якщо лист відкрито в пошті
+      type: string
+    - name: error
+      label: Повідомлення про помилку
+      type: string
+    - name: invalid
+      label: Повідомлення, якщо поле заповнено неправильно
+      type: string
+    - name: mailSubject
+      label: Тема листа
+      type: string
+    icon: FileEdit
+    operations: false
+  - name: page-subscribe
+    label: Форма підписки
+    type: file
+    path: src/content/pages/subscribe.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: title
+      label: Заголовок
+      type: string
+    - name: lead
+      label: Вступний текст
+      type: text
+    - name: emailLabel
+      label: Підпис поля email
+      type: string
+    - name: placeholder
+      label: Підказка в порожньому полі
+      type: string
+    - name: submit
+      label: Текст кнопки «Надіслати»
+      type: string
+    - name: sending
+      label: Текст під час надсилання
+      type: string
+    - name: success
+      label: Повідомлення про успіх
+      type: string
+    - name: error
+      label: Повідомлення про помилку
+      type: string
+    - name: invalid
+      label: Повідомлення, якщо поле заповнено неправильно
+      type: string
+    - name: note
+      label: Примітка під формою
+      type: text
+      description: 'Посилання всередині тексту пишеться так: [текст](/адреса/)'
+    icon: FileEdit
+    operations: false
+  - name: page-thanks
+    label: Вікна «Дякуємо»
+    type: file
+    path: src/content/pages/thanks.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: close
+      label: Текст кнопки «Закрити»
+      type: string
+    - name: ok
+      label: Текст кнопки «Добре»
+      type: string
+    - name: order
+      label: Після замовлення
+      type: object
+      fields:
+      - name: title
+        label: Заголовок
+        type: string
+      - name: text
+        label: Текст
+        type: text
+      - name: textNoId
+        label: Текст, якщо номер замовлення невідомий
+        type: text
+      - name: link
+        label: Посилання у вікні
+        type: object
+        fields:
+        - name: label
+          label: Текст
+          type: string
+        - name: href
+          label: Посилання (адреса)
+          type: string
+          description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: question
+      label: Після запитання
+      type: object
+      fields:
+      - name: title
+        label: Заголовок
+        type: string
+      - name: text
+        label: Текст
+        type: text
+    - name: subscribe
+      label: Після підписки
+      type: object
+      fields:
+      - name: title
+        label: Заголовок
+        type: string
+      - name: text
+        label: Текст
+        type: text
+    - name: paid
+      label: Після онлайн-оплати
+      type: object
+      fields:
+      - name: title
+        label: Заголовок
+        type: string
+      - name: text
+        label: Текст
+        type: text
+      - name: textNoId
+        label: Текст, якщо номер замовлення невідомий
+        type: text
+    icon: FileEdit
+    operations: false
+- name: home-group
+  label: Головна сторінка — блоки
+  type: group
+  items:
+  - name: page-hero
+    label: 1. Перший екран
+    type: file
+    path: src/content/pages/hero.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: titleLines
+      label: Рядки заголовка
+      type: string
+      list: true
+    - name: lead
+      label: Текст під заголовком
+      type: text
+    - name: primary
+      label: Основна кнопка
+      type: object
+      fields:
+      - name: label
+        label: Текст
+        type: string
+      - name: href
+        label: Посилання (адреса)
+        type: string
+        description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: secondary
+      label: Друга кнопка
+      type: object
+      fields:
+      - name: label
+        label: Текст
+        type: string
+      - name: href
+        label: Посилання (адреса)
+        type: string
+        description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: image
+      label: Фонове фото
+      type: image
+    - name: imageAlt
+      label: Опис зображення (для незрячих і пошуковиків)
+      type: string
+      description: Коротко, що зображено на фото
+    - name: scrollLabel
+      label: Підпис «гортайте вниз»
+      type: string
+    - name: badge
+      label: Текст на круглому значку
+      type: string
+    icon: FileEdit
+    operations: false
+  - name: page-marquee
+    label: 2. Біжучий рядок
+    type: file
+    path: src/content/pages/marquee.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: words
+      label: Слова в біжучому рядку
+      type: string
+      list: true
+    icon: FileEdit
+    operations: false
+  - name: page-about
+    label: 3. Історія
+    type: file
+    path: src/content/pages/about.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: statement
+      label: Головна фраза блоку
+      type: text
+    - name: paragraphs
+      label: Абзаци
+      type: text
+      list: true
+    - name: image
+      label: Фото
+      type: image
+    - name: imageAlt
+      label: Опис зображення (для незрячих і пошуковиків)
+      type: text
+      description: Коротко, що зображено на фото
+    - name: caption
+      label: Підпис під фото
+      type: string
+    icon: FileEdit
+    operations: false
+  - name: page-terroir
+    label: 4. Теруар
+    type: file
+    path: src/content/pages/terroir.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: title
+      label: Заголовок
+      type: string
+    - name: lead
+      label: Вступний текст
+      type: text
+    - name: points
+      label: Особливості теруару
+      type: object
+      fields:
+      - name: title
+        label: Заголовок
+        type: string
+      - name: text
+        label: Текст
+        type: text
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{index}. {title}'
+    - name: stats
+      label: Цифри (анімовані лічильники)
+      type: object
+      fields:
+      - name: value
+        label: Число
+        type: number
+      - name: suffix
+        label: Знак після числа (напр. +, %, га)
+        type: string
+      - name: label
+        label: Підпис під числом
+        type: string
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{index}. {label}'
+    - name: image
+      label: Основне фото
+      type: image
+    - name: imageAlt
+      label: Опис зображення (для незрячих і пошуковиків)
+      type: string
+      description: Коротко, що зображено на фото
+    - name: detail
+      label: Додаткове (мале) зображення
+      type: image
+    - name: detailAlt
+      label: Опис малого зображення
+      type: string
+      description: Коротко, що зображено на фото
+    icon: FileEdit
+    operations: false
+  - name: page-timeline
+    label: 5. Хронологія
+    type: file
+    path: src/content/pages/timeline.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: title
+      label: Заголовок
+      type: string
+    - name: items
+      label: Події
+      type: object
+      fields:
+      - name: year
+        label: Рік
+        type: string
+      - name: title
+        label: Подія
+        type: string
+      - name: text
+        label: Текст
+        type: text
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{index}. {title}'
+    icon: FileEdit
+    operations: false
+  - name: page-wines
+    label: 6. Вина (блок і каталог)
+    type: file
+    path: src/content/pages/wines.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: title
+      label: Заголовок
+      type: string
+    - name: lead
+      label: Вступний текст
+      type: text
+    - name: filters
+      label: Кнопки-фільтри за кольором
+      type: object
+      fields:
+      - name: value
+        label: Колір (технічне значення, не змінювати)
+        type: string
+        readonly: true
+      - name: label
+        label: Текст кнопки
+        type: string
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{index}. {label}'
+        min: 4
+        max: 4
+    - name: colorLabels
+      label: Назви кольорів вина
+      type: object
+      fields:
+      - name: red
+        label: Червоне
+        type: string
+      - name: white
+        label: Біле
+        type: string
+      - name: rose
+        label: Рожеве
+        type: string
+    - name: detailsLabel
+      label: Текст посилання «Детальніше» на картці
+      type: string
+    - name: awardLabel
+      label: Підпис для нагород (для незрячих)
+      type: string
+    - name: currency
+      label: Валюта (₴)
+      type: string
+    - name: teaserCount
+      label: Скільки вин показувати на головній
+      type: number
+    - name: allLink
+      label: Кнопка «Усі вина»
+      type: object
+      fields:
+      - name: label
+        label: Текст
+        type: string
+      - name: href
+        label: Посилання (адреса)
+        type: string
+        description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: page
+      label: Сторінка каталогу /wines/
+      type: object
+      fields:
+      - name: title
+        label: Заголовок вкладки браузера
+        type: string
+      - name: description
+        label: Опис для Google
+        type: text
+      - name: eyebrow
+        label: Надзаголовок
+        type: string
+      - name: back
+        label: Посилання «На головну»
+        type: object
+        fields:
+        - name: label
+          label: Текст
+          type: string
+        - name: href
+          label: Посилання (адреса)
+          type: string
+          description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    icon: FileEdit
+    operations: false
+  - name: page-limited
+    label: 7. Обмежена серія
+    type: file
+    path: src/content/pages/limited.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: title
+      label: Заголовок
+      type: string
+    - name: lead
+      label: Вступний текст
+      type: text
+    - name: wine
+      label: Головне вино блоку
+      type: reference
+      options:
+        collection: wines
+        value: '{fields.slug}'
+        label: '{fields.name}'
+        search: name
+    - name: facts
+      label: Факти про вино
+      type: object
+      fields:
+      - name: value
+        label: Значення
+        type: string
+      - name: label
+        label: Текст
+        type: string
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{index}. {label}'
+    - name: cta
+      label: Текст кнопки
+      type: string
+    - name: second
+      label: Друге вино (менша картка)
+      type: object
+      fields:
+      - name: eyebrow
+        label: Надзаголовок (дрібний текст над заголовком)
+        type: string
+      - name: title
+        label: Заголовок
+        type: string
+      - name: text
+        label: Текст
+        type: text
+      - name: wine
+        label: Вино
+        type: reference
+        options:
+          collection: wines
+          value: '{fields.slug}'
+          label: '{fields.name}'
+          search: name
+      - name: cta
+        label: Текст посилання
+        type: string
+    icon: FileEdit
+    operations: false
+  - name: page-atmosphere
+    label: 8. Атмосфера (галерея)
+    type: file
+    path: src/content/pages/atmosphere.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: title
+      label: Заголовок
+      type: string
+    - name: lead
+      label: Вступний текст
+      type: text
+    - name: items
+      label: Фото та відео в галереї
+      type: object
+      fields:
+      - name: video
+        label: Відео (шлях до файлу, необов’язково)
+        type: string
+        description: Файл має лежати в папці public/video, напр. /video/reel-1.mp4. Порожньо — буде просто фото.
+      - name: image
+        label: Фото (для відео — обкладинка)
+        type: image
+      - name: alt
+        label: Опис зображення (для незрячих і пошуковиків)
+        type: string
+        description: Коротко, що зображено на фото
+      - name: caption
+        label: Підпис
+        type: string
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{index}. {caption}'
+    - name: cta
+      label: Кнопка (Instagram)
+      type: object
+      fields:
+      - name: label
+        label: Текст
+        type: string
+      - name: href
+        label: Посилання (адреса)
+        type: string
+        description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: dragHint
+      label: Підказка «перетягніть»
+      type: string
+    icon: FileEdit
+    operations: false
+  - name: page-visit
+    label: 9. Дегустації
+    type: file
+    path: src/content/pages/visit.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: title
+      label: Заголовок
+      type: string
+    - name: lead
+      label: Вступний текст
+      type: text
+    - name: offers
+      label: Дегустації та екскурсії
+      type: object
+      fields:
+      - name: title
+        label: Назва
+        type: string
+      - name: text
+        label: Опис
+        type: text
+      - name: meta
+        label: Деталі (ціна, тривалість)
+        type: string
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{index}. {title}'
+    - name: cta
+      label: Кнопка
+      type: object
+      fields:
+      - name: label
+        label: Текст
+        type: string
+      - name: href
+        label: Посилання (адреса)
+        type: string
+        description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: note
+      label: Примітка
+      type: text
+    - name: image
+      label: Фото
+      type: image
+    - name: imageAlt
+      label: Опис зображення (для незрячих і пошуковиків)
+      type: string
+      description: Коротко, що зображено на фото
+    icon: FileEdit
+    operations: false
+  - name: page-contact
+    label: 10. Контакти
+    type: file
+    path: src/content/pages/contact.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: eyebrow
+      label: Надзаголовок (дрібний текст над заголовком)
+      type: string
+    - name: title
+      label: Заголовок
+      type: string
+    - name: lead
+      label: Вступний текст
+      type: text
+    - name: labels
+      label: Підписи біля контактів
+      type: object
+      fields:
+      - name: address
+        label: Адреса
+        type: string
+      - name: phone
+        label: Телефон
+        type: string
+      - name: email
+        label: Email
+        type: string
+      - name: hours
+        label: Години роботи
+        type: string
+      - name: social
+        label: Соцмережі
+        type: string
+    - name: mapTitle
+      label: Назва карти (для незрячих)
+      type: string
+    - name: routeLabel
+      label: Текст посилання «Прокласти маршрут»
+      type: string
+    icon: FileEdit
+    operations: false
+- name: shop-group
+  label: Сторінка вина та кошик
+  type: group
+  items:
+  - name: page-wine-page
+    label: Сторінка окремого вина
+    type: file
+    path: src/content/pages/wine-page.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: back
+      label: Посилання «Назад»
+      type: object
+      fields:
+      - name: label
+        label: Текст
+        type: string
+      - name: href
+        label: Посилання (адреса)
+        type: string
+        description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: region
+      label: Регіон
+      type: string
+    - name: specsTitle
+      label: Заголовок «Характеристики»
+      type: string
+    - name: storyTitle
+      label: Заголовок «Про вино»
+      type: string
+    - name: specLabels
+      label: Назви характеристик
+      type: object
+      fields:
+      - name: vintage
+        label: Рік урожаю
+        type: string
+      - name: color
+        label: Колір
+        type: string
+      - name: sweetness
+        label: Солодкість
+        type: string
+      - name: abv
+        label: Міцність
+        type: string
+      - name: volume
+        label: Об’єм
+        type: string
+      - name: grapes
+        label: Сорти винограду
+        type: string
+      - name: aroma
+        label: Аромат
+        type: string
+      - name: taste
+        label: Смак
+        type: string
+      - name: aging
+        label: Витримка
+        type: string
+      - name: serving
+        label: Температура подачі
+        type: string
+      - name: region
+        label: Регіон
+        type: string
+    - name: pairingTitle
+      label: Заголовок «Поєднання»
+      type: string
+    - name: orderTitle
+      label: Заголовок блоку замовлення
+      type: string
+    - name: orderText
+      label: Текст блоку замовлення
+      type: text
+    - name: orderCall
+      label: Кнопка «Подзвонити»
+      type: string
+    - name: orderWrite
+      label: Кнопка «Написати»
+      type: string
+    - name: relatedTitle
+      label: Заголовок «Інші вина»
+      type: string
+    icon: FileEdit
+    operations: false
+  - name: page-cart
+    label: Кошик і оформлення замовлення
+    type: file
+    path: src/content/pages/cart.json
+    format: json
+    fields:
+    - name: section
+      label: Службове поле
+      type: string
+      hidden: true
+      readonly: true
+    - name: headerLabel
+      label: Підпис кнопки кошика в шапці
+      type: string
+    - name: addToCart
+      label: Кнопка «Додати в кошик»
+      type: string
+    - name: added
+      label: Текст після додавання
+      type: string
+    - name: unavailable
+      label: Текст «Немає в наявності»
+      type: string
+    - name: qtyLabel
+      label: Підпис «Кількість»
+      type: string
+    - name: decrease
+      label: Кнопка «−» (для незрячих)
+      type: string
+    - name: increase
+      label: Кнопка «+» (для незрячих)
+      type: string
+    - name: remove
+      label: Кнопка «Видалити»
+      type: string
+    - name: removeShort
+      label: Коротка кнопка «Видалити»
+      type: string
+    - name: drawer
+      label: Бічна панель кошика
+      type: object
+      fields:
+      - name: title
+        label: Заголовок
+        type: string
+      - name: close
+        label: Текст кнопки «Закрити»
+        type: string
+      - name: subtotal
+        label: Сума товарів
+        type: string
+      - name: checkout
+        label: Кнопка «Оформити»
+        type: object
+        fields:
+        - name: label
+          label: Текст
+          type: string
+        - name: href
+          label: Посилання (адреса)
+          type: string
+          description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+      - name: continue
+        label: Кнопка «Продовжити покупки»
+        type: string
+    - name: empty
+      label: Порожній кошик
+      type: object
+      fields:
+      - name: title
+        label: Заголовок
+        type: string
+      - name: text
+        label: Текст
+        type: text
+      - name: cta
+        label: Кнопка
+        type: object
+        fields:
+        - name: label
+          label: Текст
+          type: string
+        - name: href
+          label: Посилання (адреса)
+          type: string
+          description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: page
+      label: Сторінка /cart/
+      type: object
+      fields:
+      - name: title
+        label: Заголовок вкладки браузера
+        type: string
+      - name: description
+        label: Опис для Google
+        type: text
+      - name: eyebrow
+        label: Надзаголовок
+        type: string
+      - name: heading
+        label: Заголовок сторінки
+        type: string
+    - name: noscript
+      label: Текст, якщо в браузері вимкнено JavaScript
+      type: text
+    - name: itemsTitle
+      label: Заголовок списку товарів
+      type: string
+    - name: summary
+      label: Підсумок
+      type: object
+      fields:
+      - name: title
+        label: Заголовок
+        type: string
+      - name: subtotal
+        label: Сума товарів
+        type: string
+      - name: delivery
+        label: Підпис «Доставка»
+        type: string
+      - name: deliveryValue
+        label: Вартість доставки (текст)
+        type: string
+      - name: total
+        label: Разом
+        type: string
+    - name: checkout
+      label: Оформлення замовлення
+      type: object
+      fields:
+      - name: title
+        label: Заголовок форми
+        type: string
+      - name: firstName
+        label: Поле «Ім’я»
+        type: string
+      - name: lastName
+        label: Поле «Прізвище»
+        type: string
+      - name: phone
+        label: Поле «Телефон»
+        type: string
+      - name: phonePlaceholder
+        label: Підказка в полі «Телефон»
+        type: string
+      - name: email
+        label: Поле «Email»
+        type: string
+      - name: delivery
+        label: Заголовок «Доставка»
+        type: string
+      - name: deliveryOptions
+        label: Способи доставки
+        type: object
+        fields:
+        - name: value
+          label: Технічне значення (не змінювати)
+          type: string
+          readonly: true
+        - name: label
+          label: Назва
+          type: string
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{index}. {label}'
+          min: 3
+          max: 3
+      - name: city
+        label: Поле «Місто»
+        type: string
+      - name: branch
+        label: Поле «Відділення»
+        type: string
+      - name: branchPlaceholder
+        label: Підказка в полі «Відділення»
+        type: string
+      - name: address
+        label: Поле «Адреса»
+        type: string
+      - name: addressPlaceholder
+        label: Підказка в полі «Адреса»
+        type: string
+      - name: pickupNote
+        label: Текст для самовивозу
+        type: text
+      - name: comment
+        label: Поле «Коментар»
+        type: string
+      - name: consent
+        label: Текст згоди
+        type: text
+        description: 'Посилання всередині тексту пишеться так: [текст](/адреса/)'
+      - name: note
+        label: Примітка під формою
+        type: text
+      - name: submit
+        label: Кнопка «Оформити замовлення»
+        type: string
+      - name: sending
+        label: Текст під час надсилання
+        type: string
+      - name: invalid
+        label: Повідомлення, якщо поле заповнено неправильно
+        type: string
+      - name: error
+        label: Повідомлення про помилку
+        type: string
+      - name: mailSubject
+        label: Тема листа
+        type: string
+      - name: orderLabel
+        label: Підпис «Номер замовлення»
+        type: string
+      - name: payment
+        label: Заголовок «Оплата»
+        type: string
+      - name: paymentOptions
+        label: Способи оплати
+        type: object
+        fields:
+        - name: value
+          label: Технічне значення (не змінювати)
+          type: string
+          readonly: true
+        - name: label
+          label: Назва
+          type: string
+        - name: hint
+          label: Пояснення під варіантом
+          type: string
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{index}. {label}'
+          min: 2
+          max: 2
+      - name: noteCard
+        label: Примітка при оплаті карткою
+        type: string
+      - name: submitCard
+        label: Кнопка при оплаті карткою
+        type: string
+      - name: redirecting
+        label: Текст «Переходимо до оплати…»
+        type: string
+    - name: success
+      label: Після оформлення замовлення
+      type: object
+      fields:
+      - name: title
+        label: Заголовок
+        type: string
+      - name: text
+        label: Текст
+        type: text
+      - name: mailtoText
+        label: Текст, якщо замовлення відкрито в пошті
+        type: text
+      - name: summaryTitle
+        label: Заголовок підсумку замовлення
+        type: string
+      - name: cta
+        label: Кнопка
+        type: object
+        fields:
+        - name: label
+          label: Текст
+          type: string
+        - name: href
+          label: Посилання (адреса)
+          type: string
+          description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+    - name: payReturn
+      label: Повернення з оплати
+      type: object
+      fields:
+      - name: checking
+        label: Текст «Перевіряємо оплату…»
+        type: string
+      - name: failedTitle
+        label: Заголовок «Оплата не пройшла»
+        type: string
+      - name: failedText
+        label: Текст «Оплата не пройшла»
+        type: text
+      - name: pendingText
+        label: Текст «Оплата ще обробляється»
+        type: text
+      - name: retry
+        label: Кнопка «Спробувати ще раз»
+        type: string
+      - name: manager
+        label: Кнопка «Оформити через менеджера»
+        type: string
+      - name: managerDone
+        label: Текст після переходу на менеджера
+        type: string
+    icon: FileEdit
+    operations: false
+- name: legal-list
+  label: 'Документи: доставка, оферта, політика'
+  type: collection
+  path: src/content/legal
+  icon: Legal01
+  operations:
+    create: false
+    rename: false
+    delete: false
+  view:
+    fields:
+    - title
+    - order
+    primary: title
+    default:
+      sort: order
+      order: asc
+  fields:
+  - name: title
+    label: Заголовок
+    type: string
+    required: true
+  - name: subtitle
+    label: Підзаголовок (необов’язково)
+    type: string
+  - name: description
+    label: Опис для Google
+    type: text
+    required: true
+  - name: order
+    label: Порядок
+    type: number
+    required: true
+  - name: body
+    label: Текст документа
+    type: rich-text
+    options:
+      format: markdown
+      media: false
+- name: page-not-found
+  label: Сторінка 404 «Не знайдено»
+  type: file
+  path: src/content/pages/not-found.json
+  format: json
+  fields:
+  - name: section
+    label: Службове поле
+    type: string
+    hidden: true
+    readonly: true
+  - name: title
+    label: Заголовок вкладки браузера
+    type: string
+  - name: description
+    label: Опис для Google
+    type: text
+  - name: eyebrow
+    label: Надзаголовок (дрібний текст над заголовком)
+    type: string
+  - name: heading
+    label: Заголовок
+    type: string
+  - name: text
+    label: Текст
+    type: text
+  - name: home
+    label: Кнопка «На головну»
+    type: object
+    fields:
+    - name: label
+      label: Текст
+      type: string
+    - name: href
+      label: Посилання (адреса)
+      type: string
+      description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+  - name: catalog
+    label: Кнопка «До каталогу»
+    type: object
+    fields:
+    - name: label
+      label: Текст
+      type: string
+    - name: href
+      label: Посилання (адреса)
+      type: string
+      description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+  icon: FileEdit
+  operations: false

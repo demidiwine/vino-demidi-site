@@ -7,7 +7,7 @@ interface Props {
   id?: string;
   [key: string]: unknown;
 }
-const { label = 'Vino Demidi', class: className, id, ...rest } = Astro.props;
+const { label, class: className, id, ...rest } = Astro.props;
 
 // Вміст SVG без XML-декларації, коментарів та службових id.
 const inner = raw

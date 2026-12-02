@@ -1,5 +1,6 @@
 ---
 name: "Каберне"
+slug: cabernet
 fullName: "Вино ординарне витримане столове сухе сортове червоне Каберне Vino Demidi"
 tagline: "Класика Каберне Совіньйон з українським акцентом"
 color: red
@@ -17,7 +18,7 @@ pairing:
   - "Червоне м’ясо"
   - "Страви на грилі"
   - "Зрілі сири"
-image: ../../assets/images/wines/cabernet.png
+image: /images/wines/cabernet.png
 imageAlt: "Пляшка червоного вина «Каберне» Vino Demidi"
 order: 9
 ---

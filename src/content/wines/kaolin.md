@@ -1,5 +1,6 @@
 ---
 name: "Каолін"
+slug: kaolin
 fullName: "Вино столове сухе біле Каолін Vino Demidi"
 tagline: "Біле вино, народжене з глини та сонця"
 color: white
@@ -20,7 +21,7 @@ pairing:
   - "Фрукти та десерти"
 awards:
   - "Wine&Spirits Ukraine 2024"
-image: ../../assets/images/wines/kaolin.png
+image: /images/wines/kaolin.png
 imageAlt: "Пляшка білого вина «Каолін» Vino Demidi"
 order: 2
 ---

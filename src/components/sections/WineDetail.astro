@@ -1,4 +1,5 @@
 ---
+import { img } from '../../lib/images';
 import { url } from '../../lib/url';
 import { Image, getImage } from 'astro:assets';
 import CartIcon from '../ui/CartIcon.astro';
@@ -20,7 +21,7 @@ const site = await getSection('site');
 const L = t.specLabels;
 const cart = await getSection('cart');
 const available = w.price > 0;
-const thumb = await getImage({ src: w.image, width: 160, format: 'webp' });
+const thumb = await getImage({ src: img(w.image), width: 160, format: 'webp' });
 const item = JSON.stringify({ slug: wine.id, name: w.name, price: w.price, image: thumb.src });
 
 const specs = [
@@ -46,7 +47,7 @@ const specs = [
         <span class="wine__name-bg" aria-hidden="true">{w.name}</span>
         <Image
           class="wine__bottle"
-          src={w.image}
+          src={img(w.image)}
           alt={w.imageAlt}
           widths={[300, 380]}
           sizes="(min-width: 1024px) 26vw, 60vw"

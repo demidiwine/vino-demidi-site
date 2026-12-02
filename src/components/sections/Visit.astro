@@ -1,4 +1,5 @@
 ---
+import { img } from '../../lib/images';
 import { Image } from 'astro:assets';
 import Button from '../ui/Button.astro';
 import { getSection } from '../../lib/content';
@@ -8,7 +9,7 @@ const t = await getSection('visit');
 
 <section class="visit" id="visit">
   <div class="visit__media" data-visit-media>
-    <Image class="visit__img" src={t.image} alt={t.imageAlt} widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 50vw, 100vw" />
+    <Image class="visit__img" src={img(t.image)} alt={t.imageAlt} widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 50vw, 100vw" />
   </div>
 
   <div class="visit__panel">
