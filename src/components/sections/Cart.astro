@@ -2,10 +2,12 @@
 import { url } from '../../lib/url';
 import { getSection, inlineLinks } from '../../lib/content';
 import Honeypot from '../ui/Honeypot.astro';
+import { ONLINE_PAYMENT, PHONE_PATTERN } from '../../lib/forms';
 
 const t = await getSection('cart');
 const site = await getSection('site');
 const c = t.checkout;
+const pr = t.payReturn;
 ---
 
 <section class="cartpage" aria-labelledby="cart-title">
@@ -33,6 +35,26 @@ const c = t.checkout;
       <a class="cartpage__btn u-fill u-fill--wine cartpage__btn--solid" href={url(t.success.cta.href)}>{t.success.cta.label}</a>
     </div>
 
+    <!-- Повернення зі сторінки оплати LiqPay -->
+    <div
+      class="cartpage__done cartpage__payret"
+      data-payret
+      hidden
+      tabindex="-1"
+      data-checking={pr.checking}
+      data-failed-title={pr.failedTitle}
+      data-failed-text={pr.failedText}
+      data-pending-text={pr.pendingText}
+      data-manager-done={pr.managerDone}
+    >
+      <p class="cartpage__done-title" data-payret-title>{pr.failedTitle}</p>
+      <p data-payret-text role="status" aria-live="polite"></p>
+      <div class="cartpage__payret-actions" data-payret-actions hidden>
+        <button class="cartpage__btn cartpage__btn--solid u-fill u-fill--wine" type="button" data-pay-retry>{pr.retry}</button>
+        <button class="cartpage__btn u-fill" type="button" data-pay-manager>{pr.manager}</button>
+      </div>
+    </div>
+
     <div class="cartpage__grid" data-cart-filled data-cart-main hidden>
       <div class="cartpage__main">
         <section aria-labelledby="cart-items-title">
@@ -48,6 +70,11 @@ const c = t.checkout;
           data-msg-sending={c.sending}
           data-msg-invalid={c.invalid}
           data-msg-error={c.error}
+          data-msg-redirect={c.redirecting}
+          data-note-manager={c.note}
+          data-note-card={c.noteCard}
+          data-submit-manager={c.submit}
+          data-submit-card={c.submitCard}
           data-subject={c.mailSubject}
           data-labels={JSON.stringify({
             order: c.orderLabel,
@@ -77,7 +104,7 @@ const c = t.checkout;
             </div>
             <div class="cfield">
               <label for="co-phone">{c.phone} <span aria-hidden="true">*</span></label>
-              <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[+0-9()\s\-]{7,20}" required placeholder="+38 0__ ___ __ __" />
+              <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern={PHONE_PATTERN} required placeholder="+38 0__ ___ __ __" />
             </div>
             <div class="cfield">
               <label for="co-email">{c.email}</label>
@@ -110,6 +137,23 @@ const c = t.checkout;
             </div>
             <p class="cfield cfield--wide checkout__pickup" data-for="pickup" hidden>{c.pickupNote}</p>
 
+            {
+              ONLINE_PAYMENT && (
+                <fieldset class="cfield cfield--wide delivery payment">
+                  <legend>{c.payment} <span aria-hidden="true">*</span></legend>
+                  {c.paymentOptions.map((o, i) => (
+                    <label class="delivery__opt payment__opt">
+                      <input type="radio" name="payment" value={o.value} checked={i === 0} required data-payment />
+                      <span>
+                        {o.label}
+                        <small class="payment__hint">{o.hint}</small>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              )
+            }
+
             <div class="cfield cfield--wide">
               <label for="co-comment">{c.comment}</label>
               <textarea id="co-comment" name="comment" rows="3"></textarea>
@@ -121,9 +165,9 @@ const c = t.checkout;
             </label>
           </div>
 
-          <p class="checkout__note">{c.note}</p>
+          <p class="checkout__note" data-pay-note>{ONLINE_PAYMENT ? c.noteCard : c.note}</p>
           <div class="checkout__actions">
-            <button class="cartpage__btn cartpage__btn--solid u-fill u-fill--wine" type="submit">{c.submit}</button>
+            <button class="cartpage__btn cartpage__btn--solid u-fill u-fill--wine" type="submit">{ONLINE_PAYMENT ? c.submitCard : c.submit}</button>
             <p class="checkout__status" role="status" aria-live="polite" data-status></p>
           </div>
         </form>
@@ -136,7 +180,7 @@ const c = t.checkout;
           <div><dt>{t.summary.delivery}</dt><dd>{t.summary.deliveryValue}</dd></div>
           <div class="summary__total"><dt>{t.summary.total}</dt><dd data-cart-total></dd></div>
         </dl>
-        <p class="summary__note">{c.note}</p>
+        <p class="summary__note" data-pay-note>{ONLINE_PAYMENT ? c.noteCard : c.note}</p>
       </aside>
     </div>
   </div>
@@ -392,6 +436,26 @@ const c = t.checkout;
     font-weight: 700;
     color: var(--color-text) !important;
   }
+  .payment__opt span {
+    display: grid;
+    gap: 0.15em;
+  }
+  .payment__hint {
+    font-size: var(--fs-xs);
+    color: var(--color-text-muted);
+  }
+  .cartpage__payret-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+  .cartpage__payret-actions[hidden] {
+    display: none;
+  }
+  .cartpage[data-paying] .cartpage__empty,
+  .cartpage[data-paying] .cartpage__grid {
+    display: none;
+  }
   .summary__note {
     margin-top: var(--space-sm);
     font-size: var(--fs-xs);
@@ -421,7 +485,40 @@ const c = t.checkout;
 
 <script>
   import { getCart, clearCart, cartTotal, formatUAH, escapeHtml, type CartItem } from '../../lib/cart';
-  import { ORDER_ENDPOINT, ORDER_EMAIL, postForm, openMailto, isBot, HONEYPOT, showThanks } from '../../lib/forms';
+  import {
+    ORDER_ENDPOINT,
+    ORDER_EMAIL,
+    postForm,
+    openMailto,
+    isBot,
+    HONEYPOT,
+    showThanks,
+    goToLiqpay,
+    getPayStatus,
+    postOrderAction,
+    payUrls,
+  } from '../../lib/forms';
+
+  const BASE = import.meta.env.BASE_URL;
+  const PENDING_KEY = 'demidi-pending-order';
+  type Pending = { id: string; items: CartItem[]; total: number; label: string };
+  const savePending = (p: Pending) => {
+    try {
+      localStorage.setItem(PENDING_KEY, JSON.stringify(p));
+    } catch {}
+  };
+  const loadPending = (): Pending | null => {
+    try {
+      return JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+    } catch {
+      return null;
+    }
+  };
+  const dropPending = () => {
+    try {
+      localStorage.removeItem(PENDING_KEY);
+    } catch {}
+  };
 
   const form = document.querySelector<HTMLFormElement>('[data-checkout]');
   const done = document.querySelector<HTMLElement>('[data-order-done]');
@@ -438,10 +535,41 @@ const c = t.checkout;
       el.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.disabled = !on));
     });
   };
+  /* Текст підказки й кнопки залежно від способу оплати */
+  const isCard = () => form?.querySelector<HTMLInputElement>('[data-payment]:checked')?.value === 'card';
+  const syncPayment = () => {
+    if (!form?.querySelector('[data-payment]')) return;
+    const d = form.dataset;
+    document.querySelectorAll<HTMLElement>('[data-pay-note]').forEach((el) => (el.textContent = isCard() ? d.noteCard! : d.noteManager!));
+    if (submit) submit.textContent = isCard() ? d.submitCard! : d.submitManager!;
+  };
   form?.addEventListener('change', (e) => {
-    if ((e.target as HTMLElement).matches('[data-delivery]')) syncDelivery();
+    const t = e.target as HTMLElement;
+    if (t.matches('[data-delivery]')) syncDelivery();
+    if (t.matches('[data-payment]')) syncPayment();
   });
   syncDelivery();
+  syncPayment();
+
+  /* Подяка з підсумком на сторінці */
+  function showDone(items: CartItem[], total: number, totalLabel: string, viaMail = false) {
+    const list = done?.querySelector('[data-done-list]');
+    if (list) {
+      list.innerHTML =
+        items.map((i) => `<li><span>${escapeHtml(i.name)} × ${i.qty}</span><span>${formatUAH(i.price * i.qty)}</span></li>`).join('') +
+        `<li class="is-total"><span>${escapeHtml(totalLabel)}</span><span>${formatUAH(total)}</span></li>`;
+    }
+    const text = done?.querySelector<HTMLElement>('[data-done-text]');
+    if (text) text.textContent = viaMail ? text.dataset.mailto! : text.dataset.text!;
+    // Після оформлення кошик порожній, але показуємо подяку, а не «Кошик порожній» (див. CSS [data-ordered])
+    document.querySelector('.cartpage')?.setAttribute('data-ordered', '');
+    clearCart();
+    if (done) {
+      done.hidden = false;
+      done.focus();
+      done.scrollIntoView({ block: 'start' });
+    }
+  }
 
   const say = (text: string, state: 'error' | '') => {
     if (!status) return;
@@ -492,6 +620,7 @@ const c = t.checkout;
     const deliveryLabel = checked?.closest('label')?.textContent?.trim() ?? '';
     const total = cartTotal(items);
 
+    const card = isCard();
     let viaMail = false;
     let orderId: string | null = null;
     if (ORDER_ENDPOINT) {
@@ -501,11 +630,20 @@ const c = t.checkout;
         const res = await postForm(ORDER_ENDPOINT, 'order', {
           subject: d.subject,
           customer: { ...data, deliveryLabel },
+          payment: card ? 'card' : 'manager',
+          ...payUrls(BASE),
           items: items.map(({ slug, name, price, qty }) => ({ slug, name, price, qty, sum: price * qty })),
           total,
           text: orderText(items, data, deliveryLabel, L),
         });
         orderId = res?.id ?? null;
+        if (card && res?.liqpay && orderId) {
+          // Онлайн-оплата: зберігаємо замовлення до повернення з LiqPay (кошик не чистимо, поки оплата не підтверджена)
+          savePending({ id: orderId, items, total, label: L.total });
+          say(d.msgRedirect!, '');
+          goToLiqpay(res.liqpay);
+          return;
+        }
       } catch (err) {
         console.error(err);
         say(d.msgError!, 'error');
@@ -518,24 +656,97 @@ const c = t.checkout;
       openMailto(ORDER_EMAIL, `${d.subject} — ${data.firstName} ${data.lastName}`, body);
     }
 
-    // Подяка з підсумком
-    const list = done?.querySelector('[data-done-list]');
-    if (list) {
-      list.innerHTML =
-        items.map((i) => `<li><span>${escapeHtml(i.name)} × ${i.qty}</span><span>${formatUAH(i.price * i.qty)}</span></li>`).join('') +
-        `<li class="is-total"><span>${escapeHtml(L.total)}</span><span>${formatUAH(total)}</span></li>`;
-    }
-    const text = done?.querySelector<HTMLElement>('[data-done-text]');
-    if (text) text.textContent = viaMail ? text.dataset.mailto! : text.dataset.text!;
-    // Після оформлення кошик порожній, але показуємо подяку, а не «Кошик порожній» (див. CSS [data-ordered])
-    document.querySelector('.cartpage')?.setAttribute('data-ordered', '');
     form.reset();
-    clearCart();
-    if (done) {
-      done.hidden = false;
-      done.focus();
-      done.scrollIntoView({ block: 'start' });
-    }
+    syncDelivery();
+    syncPayment();
+    showDone(items, total, L.total, viaMail);
     if (!viaMail) showThanks('order', orderId);
   });
+
+  /* ---------- Повернення зі сторінки LiqPay: /cart/?order=VD-… ---------- */
+  const payret = document.querySelector<HTMLElement>('[data-payret]');
+  const params = new URLSearchParams(location.search);
+  const returnedId = params.get('order');
+
+  if (payret && returnedId) {
+    const page = document.querySelector('.cartpage');
+    page?.setAttribute('data-paying', '');
+    const P = payret.dataset;
+    const fill = (s: string) => s.replace('{id}', returnedId);
+    const title = payret.querySelector<HTMLElement>('[data-payret-title]')!;
+    const text = payret.querySelector<HTMLElement>('[data-payret-text]')!;
+    const actions = payret.querySelector<HTMLElement>('[data-payret-actions]')!;
+    const pending = loadPending();
+    const pendingItems = pending?.id === returnedId ? pending : null;
+    history.replaceState(null, '', location.pathname); // прибрати ?order= з адреси
+
+    const finish = (paid: boolean) => {
+      page?.removeAttribute('data-paying');
+      payret.hidden = true;
+      dropPending();
+      if (pendingItems) showDone(pendingItems.items, pendingItems.total, pendingItems.label);
+      else {
+        clearCart();
+        page?.setAttribute('data-ordered', '');
+      }
+      if (paid) showThanks('paid', returnedId);
+    };
+
+    const showProblem = (failed: boolean) => {
+      title.hidden = false;
+      title.textContent = P.failedTitle!;
+      text.textContent = fill(failed ? P.failedText! : P.pendingText!);
+      actions.hidden = false;
+    };
+
+    title.hidden = true;
+    text.textContent = fill(P.checking!);
+    payret.hidden = false;
+    payret.focus();
+
+    // LiqPay повідомляє скрипт про оплату за кілька секунд — перевіряємо статус до ~30 с
+    (async () => {
+      for (let i = 0; i < 12; i++) {
+        let st: Awaited<ReturnType<typeof getPayStatus>> = 'unknown';
+        try {
+          st = await getPayStatus(returnedId);
+        } catch {}
+        if (st === 'paid') return finish(true);
+        if (st === 'failed') return showProblem(true);
+        await new Promise((r) => setTimeout(r, 2500));
+      }
+      showProblem(false);
+    })();
+
+    payret.querySelector('[data-pay-retry]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      btn.disabled = true;
+      try {
+        const res = await postOrderAction('pay', returnedId, payUrls(BASE));
+        if (res?.liqpay) return goToLiqpay(res.liqpay);
+        // Оплата вже надійшла або онлайн-оплата недоступна
+        const st = await getPayStatus(returnedId).catch(() => 'unknown');
+        if (st === 'paid') return finish(true);
+      } catch (err) {
+        console.error(err);
+      }
+      btn.disabled = false;
+    });
+
+    payret.querySelector('[data-pay-manager]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      btn.disabled = true;
+      try {
+        await postOrderAction('manager', returnedId);
+      } catch (err) {
+        console.error(err);
+      }
+      finish(false);
+      payret.hidden = false;
+      title.hidden = true;
+      actions.hidden = true;
+      text.textContent = fill(P.managerDone!);
+      showThanks('order', returnedId);
+    });
+  }
 </script>

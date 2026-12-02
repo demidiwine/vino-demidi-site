@@ -1,6 +1,7 @@
 ---
 import { getSection, inlineLinks } from '../../lib/content';
 import Honeypot from '../ui/Honeypot.astro';
+import { PHONE_PATTERN } from '../../lib/forms';
 
 const t = await getSection('questionForm');
 const site = await getSection('site');
@@ -46,7 +47,7 @@ const f = t.fields;
           type="tel"
           autocomplete="tel"
           inputmode="tel"
-          pattern="[+0-9()\s\-]{7,20}"
+          pattern={PHONE_PATTERN}
           required
           placeholder={f.phone.placeholder}
         />

@@ -1,12 +1,13 @@
 ---
 import { url } from '../../lib/url';
 /* Вікно подяки після успішного надсилання форми, з конфеті всередині картки.
-   Відкривається подією: showThanks('order' | 'question' | 'subscribe', orderId) з lib/forms.ts */
+   Відкривається подією: showThanks('order' | 'paid' | 'question' | 'subscribe', orderId) з lib/forms.ts */
 import { getSection } from '../../lib/content';
 
 const t = await getSection('thanks');
 const texts = {
   order: { title: t.order.title, text: t.order.text, textNoId: t.order.textNoId },
+  paid: { title: t.paid.title, text: t.paid.text, textNoId: t.paid.textNoId },
   question: { title: t.question.title, text: t.question.text },
   subscribe: { title: t.subscribe.title, text: t.subscribe.text },
 };
@@ -170,7 +171,7 @@ const texts = {
 <script>
   import confetti from 'canvas-confetti';
 
-  type Kind = 'order' | 'question' | 'subscribe';
+  type Kind = 'order' | 'paid' | 'question' | 'subscribe';
   const dialog = document.querySelector<HTMLDialogElement>('[data-thanks]');
   const canvas = dialog?.querySelector<HTMLCanvasElement>('[data-thanks-canvas]');
   const texts = JSON.parse(dialog?.dataset.texts || '{}') as Record<Kind, { title: string; text: string; textNoId?: string }>;
@@ -197,8 +198,8 @@ const texts = {
     if (!t) return;
     dialog.querySelector('[data-thanks-title]')!.textContent = t.title;
     dialog.querySelector('[data-thanks-text]')!.textContent =
-      type === 'order' ? (orderId ? t.text.replace('{id}', orderId) : t.textNoId || t.text) : t.text;
-    dialog.querySelector<HTMLElement>('[data-thanks-link]')!.hidden = type !== 'order';
+      t.textNoId !== undefined ? (orderId ? t.text.replace('{id}', orderId) : t.textNoId) : t.text;
+    dialog.querySelector<HTMLElement>('[data-thanks-link]')!.hidden = type !== 'order' && type !== 'paid';
     lastFocus = document.activeElement as HTMLElement | null;
     if (!dialog.open) dialog.showModal(); // нативний <dialog>: фокус усередині, Esc закриває
     dialog.querySelector<HTMLElement>('[data-thanks-ok]')?.focus();

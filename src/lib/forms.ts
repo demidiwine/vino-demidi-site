@@ -35,9 +35,9 @@ export function isBot(form: HTMLFormElement) {
  *  Повертає відповідь скрипта ({ ok, id }) — id використовується як номер замовлення. */
 export async function postForm(
   endpoint: string,
-  type: FormType,
+  type: FormType | 'pay' | 'manager',
   data: Record<string, unknown>,
-): Promise<{ ok?: boolean; id?: string | null } | null> {
+): Promise<{ ok?: boolean; id?: string | null; liqpay?: LiqpayForm | null } | null> {
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -51,7 +51,7 @@ export async function postForm(
 }
 
 /** Відкриває вікно подяки з конфеті (компонент ThankYouModal у Base.astro). */
-export function showThanks(type: FormType, orderId?: string | null) {
+export function showThanks(type: FormType | 'paid', orderId?: string | null) {
   window.dispatchEvent(new CustomEvent('vd:thanks', { detail: { type, orderId } }));
 }
 
@@ -64,3 +64,59 @@ export function openMailto(to: string, subject: string, body: string) {
   a.click();
   a.remove();
 }
+
+/* ---------- Онлайн-оплата LiqPay ----------
+   Ключі LiqPay зберігаються ТІЛЬКИ в налаштуваннях Google Apps Script (Script properties).
+   Сайт лише просить у скрипта підписаний платіж і переводить покупця на сторінку LiqPay.
+   Якщо скрипт ще не має ключів, він повертає liqpay: null — тоді замовлення оформлюється
+   як «оплата після дзвінка менеджера». Щоб сховати вибір онлайн-оплати, поставте false. */
+export const ONLINE_PAYMENT = true;
+
+export const LIQPAY_CHECKOUT = 'https://www.liqpay.ua/api/3/checkout';
+
+export interface LiqpayForm {
+  data: string;
+  signature: string;
+}
+
+/** Переводить покупця на сторінку оплати LiqPay (POST-форма, як вимагає LiqPay). */
+export function goToLiqpay(p: LiqpayForm) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = LIQPAY_CHECKOUT;
+  form.acceptCharset = 'utf-8';
+  form.hidden = true;
+  for (const [name, value] of Object.entries({ data: p.data, signature: p.signature })) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  }
+  document.body.appendChild(form);
+  form.submit();
+}
+
+export type PayStatus = 'paid' | 'pending' | 'failed' | 'unknown';
+
+/** Статус оплати замовлення (скрипт оновлює його, коли LiqPay повідомляє про платіж). */
+export async function getPayStatus(orderId: string): Promise<PayStatus> {
+  const res = await fetch(`${SHEETS_ENDPOINT}?action=status&order=${encodeURIComponent(orderId)}`, { redirect: 'follow' });
+  const json = await res.json().catch(() => null);
+  return (json?.status as PayStatus) || 'unknown';
+}
+
+/** Запит до скрипта: повторна спроба оплати або перехід на «оплату після дзвінка». */
+export async function postOrderAction(type: 'pay' | 'manager', orderId: string, extra: Record<string, unknown> = {}) {
+  return postForm(SHEETS_ENDPOINT, type, { id: orderId, ...extra });
+}
+
+/** Адреси для LiqPay: куди повернути покупця і звідки скрипт бере прайс. */
+export function payUrls(base: string) {
+  const root = `${location.origin}${base.replace(/\/?$/, '/')}`;
+  return { returnUrl: `${root}cart/`, pricesUrl: `${root}prices.json` };
+}
+
+/** Шаблон телефону для атрибута pattern (браузери перевіряють його з прапором v,
+ *  тому спецсимволи всередині [...] екрановані). */
+export const PHONE_PATTERN = String.raw`[\+0-9\(\)\s\-]{7,20}`;
