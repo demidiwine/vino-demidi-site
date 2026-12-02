@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cart from '../../components/sections/Cart.astro';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('cart');
+---
+
+<Base title={t.page.title} description={t.page.description}>
+  <Cart />
+</Base>

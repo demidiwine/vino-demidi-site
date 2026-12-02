@@ -1,0 +1,139 @@
+---
+import { Image } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('visit');
+---
+
+<section class="visit" id="visit">
+  <div class="visit__media" data-visit-media>
+    <Image class="visit__img" src={t.image} alt={t.imageAlt} widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 50vw, 100vw" />
+  </div>
+
+  <div class="visit__panel">
+    <p class="eyebrow" data-reveal>{t.eyebrow}</p>
+    <h2 class="section-title visit__title" data-reveal>{t.title}</h2>
+    <p class="visit__lead" data-reveal>{t.lead}</p>
+
+    <ul class="visit__offers" data-reveal-stagger>
+      {
+        t.offers.map((o) => (
+          <li class="visit__offer">
+            <div class="visit__offer-head">
+              <h3>{o.title}</h3>
+              <span>{o.meta}</span>
+            </div>
+            <p>{o.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="visit__cta" data-reveal>
+      <Button href={t.cta.href}>{t.cta.label}</Button>
+      <p class="visit__note">{t.note}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit {
+    display: grid;
+    background: var(--color-bg);
+  }
+  .visit__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .visit :global(.visit__img) {
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+  }
+  .visit__panel {
+    display: grid;
+    align-content: center;
+    gap: var(--space-md);
+    padding: var(--space-xl) var(--gutter);
+  }
+  .visit__lead {
+    font-size: var(--fs-lg);
+    color: var(--color-text-muted);
+    max-width: 36rem;
+  }
+  .visit__offers {
+    display: grid;
+    border-top: var(--border-width) solid var(--color-line);
+  }
+  .visit__offer {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-block: var(--space-sm);
+    border-bottom: var(--border-width) solid var(--color-line);
+  }
+  .visit__offer-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+  .visit__offer h3 {
+    font-size: var(--fs-xl);
+  }
+  .visit__offer-head span {
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .visit__offer p {
+    color: var(--color-text-muted);
+  }
+  .visit__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  .visit__note {
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .visit {
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+    .visit__media {
+      aspect-ratio: auto;
+    }
+    .visit__panel {
+      padding: var(--space-2xl) var(--space-xl);
+    }
+  }
+</style>
+
+<script>
+  import { gsap, onReady, prefersReducedMotion } from '../../scripts/gsap';
+
+  onReady(() => {
+    if (prefersReducedMotion()) return;
+    const section = document.getElementById('visit');
+    if (!section) return;
+    const media = section.querySelector('[data-visit-media]');
+    gsap.fromTo(
+      media,
+      { clipPath: 'inset(0 0 0 100%)' },
+      { clipPath: 'inset(0 0 0 0%)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: section, start: 'top 70%' } },
+    );
+    gsap.fromTo(
+      media?.querySelector('img') ?? null,
+      { yPercent: -15 },
+      { yPercent: 0, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } },
+    );
+  });
+</script>

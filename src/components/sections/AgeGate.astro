@@ -1,0 +1,132 @@
+---
+import Logo from '../ui/Logo.astro';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('agegate');
+---
+
+<div class="gate" id="age-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+  <div class="gate__panel">
+    <Logo class="gate__logo" />
+    <p class="eyebrow gate__eyebrow">{t.eyebrow}</p>
+    <h2 class="gate__title" id="gate-title">{t.title}</h2>
+    <p class="gate__text" data-gate-text>{t.text}</p>
+    <p class="gate__text gate__denied" data-gate-denied hidden>{t.denied}</p>
+    <div class="gate__actions" data-gate-actions>
+      <button class="gate__btn gate__btn--yes u-fill u-fill--wine" type="button" data-gate-yes>{t.confirm}</button>
+      <button class="gate__btn u-fill" type="button" data-gate-no>{t.deny}</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .gate {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-gate);
+    display: grid;
+    place-items: center;
+    padding: var(--gutter);
+    background: var(--color-scrim);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .gate[hidden] {
+    display: none;
+  }
+  .gate__panel {
+    width: min(100%, 30rem);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-lg) var(--space-md);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg);
+    text-align: center;
+    box-shadow: var(--shadow-soft);
+  }
+  .gate__logo {
+    width: 7rem;
+    color: var(--color-text);
+    margin-bottom: var(--space-2xs);
+  }
+  .gate__eyebrow::before {
+    display: none;
+  }
+  .gate__title {
+    font-size: var(--fs-2xl);
+  }
+  .gate__text {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+  .gate__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+  }
+  .gate__btn {
+    min-height: 3rem;
+    padding: var(--space-xs) var(--space-md);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .gate__btn--yes {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+</style>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../../scripts/gsap';
+
+  const KEY = 'demidi-age-ok';
+  const gate = document.getElementById('age-gate');
+
+  function confirmed() {
+    try {
+      return localStorage.getItem(KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function open() {
+    if (!gate || confirmed()) return;
+    gate.hidden = false;
+    document.body.classList.add('is-locked');
+    const panel = gate.querySelector('.gate__panel');
+    if (!prefersReducedMotion()) {
+      gsap.from(gate, { autoAlpha: 0, duration: 0.5 });
+      gsap.from(panel, { y: 30, autoAlpha: 0, duration: 0.8, ease: 'expo.out', delay: 0.1 });
+    }
+    (gate.querySelector('[data-gate-yes]') as HTMLButtonElement)?.focus();
+  }
+
+  gate?.querySelector('[data-gate-yes]')?.addEventListener('click', () => {
+    try {
+      localStorage.setItem(KEY, '1');
+    } catch {}
+    const close = () => {
+      gate.hidden = true;
+      document.body.classList.remove('is-locked');
+    };
+    if (prefersReducedMotion()) close();
+    else gsap.to(gate, { autoAlpha: 0, duration: 0.4, onComplete: close });
+  });
+
+  gate?.querySelector('[data-gate-no]')?.addEventListener('click', () => {
+    gate.querySelector<HTMLElement>('[data-gate-text]')!.hidden = true;
+    gate.querySelector<HTMLElement>('[data-gate-actions]')!.hidden = true;
+    gate.querySelector<HTMLElement>('[data-gate-denied]')!.hidden = false;
+  });
+
+  if (document.documentElement.dataset.ready === 'true') open();
+  else document.addEventListener('site:ready', open, { once: true });
+</script>

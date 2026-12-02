@@ -1,0 +1,112 @@
+---
+import Logo from '../ui/Logo.astro';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('footer');
+const site = await getSection('site');
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__grid" data-reveal-stagger>
+    <div class="footer__brand">
+      <Logo class="footer__logo" label={site.name} />
+      <p class="footer__tagline">{t.tagline}</p>
+    </div>
+
+    <nav class="footer__col" aria-label={t.navTitle}>
+      <h2 class="footer__heading">{t.navTitle}</h2>
+      <ul>{site.nav.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+    </nav>
+
+    <nav class="footer__col" aria-label={t.legalTitle}>
+      <h2 class="footer__heading">{t.legalTitle}</h2>
+      <ul>{site.legal.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+    </nav>
+
+    <div class="footer__col">
+      <h2 class="footer__heading">{t.contactTitle}</h2>
+      <ul>
+        <li><a href={site.phoneHref}>{site.phone}</a></li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href={site.instagram.href} target="_blank" rel="noopener">{site.instagram.label}</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer__bottom">
+    <p>© {year} {site.name}. {t.rights}</p>
+    <p>{t.notice}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: var(--space-xl) var(--space-md);
+    background: var(--color-bg-contrast);
+    color: var(--color-text-on-contrast);
+  }
+  .footer__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg) var(--space-md);
+  }
+  .footer__brand {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--space-sm);
+    max-width: 24rem;
+  }
+  .footer :global(.footer__logo) {
+    width: 8rem;
+  }
+  .footer__tagline {
+    opacity: 0.7;
+    font-size: var(--fs-sm);
+  }
+  .footer__heading {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+  .footer__col ul {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .footer__col a {
+    font-size: var(--fs-sm);
+    opacity: 0.85;
+    overflow-wrap: anywhere;
+    transition: opacity var(--dur-fast);
+  }
+  .footer__col a:hover {
+    opacity: 1;
+    color: var(--color-gold-soft);
+  }
+  .footer__bottom {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-md);
+    border-top: var(--border-width) solid currentColor;
+    border-top-color: color-mix(in srgb, currentColor 20%, transparent);
+    font-size: var(--fs-xs);
+    opacity: 0.65;
+  }
+
+  @media (min-width: 1024px) {
+    .footer__grid {
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+    .footer__brand {
+      grid-column: auto;
+    }
+    .footer__bottom {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

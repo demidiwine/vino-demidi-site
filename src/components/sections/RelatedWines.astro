@@ -1,0 +1,49 @@
+---
+import WineCard from '../ui/WineCard.astro';
+import { getSection, getWines } from '../../lib/content';
+
+interface Props {
+  current: string;
+  color: 'red' | 'white' | 'rose';
+}
+const { current, color } = Astro.props;
+const t = await getSection('winePage');
+const list = await getSection('wines');
+const others = (await getWines()).filter((w) => w.id !== current);
+const related = [...others.filter((w) => w.data.color === color), ...others.filter((w) => w.data.color !== color)].slice(0, 4);
+---
+
+<section class="related" aria-labelledby="related-title">
+  <div class="container">
+    <h2 class="section-title related__title" id="related-title" data-reveal>{t.relatedTitle}</h2>
+    <div class="related__grid" data-reveal-stagger>
+      {related.map((wine) => <WineCard wine={wine} colorLabel={list.colorLabels[wine.data.color]} currency={list.currency} detailsLabel={list.detailsLabel} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .related {
+    padding-block: var(--space-xl) var(--space-2xl);
+    background: var(--color-bg-alt);
+  }
+  .related__title {
+    margin-bottom: var(--space-lg);
+  }
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+  @media (max-width: 479px) {
+    .related__grid :global(.card__tagline) {
+      display: none;
+    }
+  }
+  @media (min-width: 1024px) {
+    .related__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+  }
+</style>

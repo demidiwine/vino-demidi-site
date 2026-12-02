@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('about');
+const words = t.statement.split(' ');
+---
+
+<section class="about" id="about">
+  <div class="container about__grid">
+    <p class="eyebrow about__eyebrow" data-reveal>{t.eyebrow}</p>
+
+    <h2 class="about__statement" data-words>
+      {words.map((w) => <span class="about__word">{w} </span>)}
+    </h2>
+
+    <figure class="about__figure" data-reveal>
+      <div class="about__frame" data-clip>
+        <Image
+          class="about__img"
+          src={t.image}
+          alt={t.imageAlt}
+          widths={[480, 800, 1100]}
+          sizes="(min-width: 1024px) 40vw, 90vw"
+          data-parallax
+        />
+      </div>
+      <figcaption class="about__caption">{t.caption}</figcaption>
+    </figure>
+
+    <div class="about__text">
+      {t.paragraphs.map((p) => <p data-reveal>{p}</p>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-block: var(--space-2xl);
+    background: var(--color-bg);
+  }
+  .about__grid {
+    display: grid;
+    gap: var(--space-lg);
+  }
+  .about__statement {
+    font-size: var(--fs-3xl);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
+  .about__word {
+    display: inline;
+  }
+  .about__figure {
+    margin: 0;
+  }
+  .about__frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .about :global(.about__img) {
+    width: 100%;
+    height: 118%;
+    object-fit: cover;
+  }
+  .about__caption {
+    margin-top: var(--space-xs);
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+    font-style: italic;
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+  }
+  .about__text {
+    display: grid;
+    gap: var(--space-sm);
+    color: var(--color-text-muted);
+    font-size: var(--fs-lg);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 1024px) {
+    .about__grid {
+      grid-template-columns: 5fr 6fr;
+      grid-template-areas:
+        'eyebrow eyebrow'
+        'statement statement'
+        'figure text';
+      column-gap: var(--space-xl);
+      row-gap: var(--space-lg);
+    }
+    .about__eyebrow {
+      grid-area: eyebrow;
+    }
+    .about__statement {
+      grid-area: statement;
+      max-width: 22ch;
+      font-size: var(--fs-4xl);
+    }
+    .about__figure {
+      grid-area: figure;
+    }
+    .about__text {
+      grid-area: text;
+      align-self: end;
+      max-width: 34rem;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, onReady, prefersReducedMotion } from '../../scripts/gsap';
+
+  onReady(() => {
+    if (prefersReducedMotion()) return;
+    const section = document.getElementById('about');
+    if (!section) return;
+
+    // Слова заяви «проявляються» під час скролу
+    gsap.fromTo(
+      section.querySelectorAll('.about__word'),
+      { opacity: 0.16 },
+      {
+        opacity: 1,
+        stagger: 0.08,
+        ease: 'none',
+        scrollTrigger: { trigger: '.about__statement', start: 'top 80%', end: 'bottom 45%', scrub: true },
+      },
+    );
+
+    gsap.fromTo(
+      section.querySelector('[data-clip]'),
+      { clipPath: 'inset(18% 12% 18% 12% round 24px)' },
+      {
+        clipPath: 'inset(0% 0% 0% 0% round 24px)',
+        ease: 'none',
+        scrollTrigger: { trigger: section.querySelector('[data-clip]'), start: 'top 90%', end: 'top 30%', scrub: true },
+      },
+    );
+
+    gsap.fromTo(
+      section.querySelector('[data-parallax]'),
+      { yPercent: -12 },
+      {
+        yPercent: 0,
+        ease: 'none',
+        scrollTrigger: { trigger: section.querySelector('[data-clip]'), start: 'top bottom', end: 'bottom top', scrub: true },
+      },
+    );
+
+  });
+</script>

@@ -1,0 +1,207 @@
+---
+import { getSection, inlineLinks } from '../../lib/content';
+import Honeypot from '../ui/Honeypot.astro';
+
+const t = await getSection('subscribe');
+---
+
+<section class="subscribe" id="subscribe" aria-labelledby="subscribe-title">
+  <div class="container subscribe__inner">
+    <div class="subscribe__copy">
+      <p class="eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="section-title subscribe__title" id="subscribe-title" data-reveal>{t.title}</h2>
+      <p class="subscribe__lead" data-reveal>{t.lead}</p>
+    </div>
+
+    <form
+      class="subscribe__form"
+      data-reveal
+      data-subscribe-form
+      data-msg-sending={t.sending}
+      data-msg-success={t.success}
+      data-msg-error={t.error}
+      data-msg-invalid={t.invalid}
+      novalidate
+    >
+      <Honeypot />
+      <label class="visually-hidden" for="subscribe-email">{t.emailLabel}</label>
+      <div class="subscribe__row">
+        <input
+          class="subscribe__input"
+          id="subscribe-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          placeholder={t.placeholder}
+        />
+        <button class="subscribe__submit u-fill" type="submit">{t.submit}</button>
+      </div>
+      <p class="subscribe__status" role="status" aria-live="polite" data-status></p>
+      <p class="subscribe__note" set:html={inlineLinks(t.note)} />
+    </form>
+  </div>
+</section>
+
+<style>
+  .subscribe {
+    padding-block: var(--space-2xl);
+    background: var(--color-bg-contrast);
+    color: var(--color-text-on-contrast);
+  }
+  .subscribe__inner {
+    display: grid;
+    gap: var(--space-lg);
+  }
+  .subscribe__copy {
+    display: grid;
+    gap: var(--space-md);
+  }
+  .subscribe .eyebrow {
+    color: var(--color-gold);
+  }
+  .subscribe__title {
+    max-width: 24ch;
+  }
+  .subscribe__lead {
+    max-width: 34rem;
+    font-size: var(--fs-lg);
+    color: var(--color-cream-86);
+  }
+  .subscribe__form {
+    width: 100%;
+    max-width: 36rem;
+    display: grid;
+    gap: var(--space-xs);
+    align-content: end;
+  }
+  .subscribe__row {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .subscribe__input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: var(--space-xs) var(--space-md);
+    border: var(--border-width) solid var(--color-cream-45);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-cream);
+    font: inherit;
+    font-size: var(--fs-base);
+  }
+  .subscribe__input::placeholder {
+    color: var(--color-cream-45);
+  }
+  .subscribe__input:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  .subscribe__input[aria-invalid='true'] {
+    border-color: var(--color-gold);
+  }
+  .subscribe__submit {
+    min-height: 3.25rem;
+    padding: var(--space-xs) var(--space-lg);
+    border: var(--border-width) solid var(--color-cream);
+    border-radius: var(--radius-pill);
+    background: var(--color-cream);
+    color: var(--color-bordeaux);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .subscribe__submit:focus-visible {
+    outline-color: var(--color-gold);
+  }
+  .subscribe__submit[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .subscribe__status {
+    min-height: 1.5em;
+    font-size: var(--fs-sm);
+  }
+  .subscribe__status[data-state='error'] {
+    color: var(--color-gold-soft);
+    font-weight: 600;
+  }
+  .subscribe__note {
+    font-size: var(--fs-xs);
+    color: var(--color-cream-45);
+  }
+  .subscribe__note :global(a) {
+    color: var(--color-cream);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  @media (min-width: 640px) {
+    .subscribe__row {
+      grid-template-columns: 1fr auto;
+    }
+  }
+  @media (min-width: 1280px) {
+    .subscribe__inner {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      gap: var(--space-2xl);
+    }
+  }
+</style>
+
+<script>
+  import { SUBSCRIBE_ENDPOINT, postForm, isBot, showThanks } from '../../lib/forms';
+
+  const form = document.querySelector<HTMLFormElement>('[data-subscribe-form]');
+  const input = form?.querySelector<HTMLInputElement>('input[type="email"]');
+  const status = form?.querySelector<HTMLElement>('[data-status]');
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+  const say = (text: string, state: 'success' | 'error' | '') => {
+    if (!status) return;
+    status.textContent = text;
+    status.dataset.state = state;
+  };
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = form.dataset;
+    if (!input) return;
+    const ok = input.checkValidity();
+    input.setAttribute('aria-invalid', String(!ok));
+    if (!ok) {
+      say(d.msgInvalid!, 'error');
+      input.focus();
+      return;
+    }
+
+    if (isBot(form)) {
+      form.reset();
+      say(d.msgSuccess!, 'success');
+      return;
+    }
+
+    if (!SUBSCRIBE_ENDPOINT) {
+      console.info('[subscribe] SUBSCRIBE_ENDPOINT не налаштовано (src/lib/forms.ts) — email не надіслано:', input.value);
+      form.reset();
+      say(d.msgSuccess!, 'success');
+      return;
+    }
+
+    submit && (submit.disabled = true);
+    say(d.msgSending!, '');
+    try {
+      await postForm(SUBSCRIBE_ENDPOINT, 'subscribe', { email: input.value });
+      form.reset();
+      input.removeAttribute('aria-invalid');
+      say(d.msgSuccess!, 'success');
+      showThanks('subscribe');
+    } catch (err) {
+      console.error(err);
+      say(d.msgError!, 'error');
+    } finally {
+      submit && (submit.disabled = false);
+    }
+  });
+</script>

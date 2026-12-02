@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import NotFound from '../components/sections/NotFound.astro';
+import { getSection } from '../lib/content';
+
+const t = await getSection('notFound');
+---
+
+<Base title={t.title} description={t.description}>
+  <NotFound />
+</Base>

@@ -1,0 +1,72 @@
+# Автоматична публікація сайту на хостинг MiroHost.
+# Після кожного push у гілку main: збирає сайт (npm run build) і завантажує папку dist/ на хостинг.
+# Налаштування — integrations/ДЕПЛОЙ-MIROHOST.md.
+#
+# Потрібні секрети репозиторію (Settings → Secrets and variables → Actions → Secrets):
+#   FTP_SERVER      — адреса FTP-сервера з панелі MiroHost
+#   FTP_USERNAME    — логін FTP
+#   FTP_PASSWORD    — пароль FTP
+#   FTP_SERVER_DIR  — папка сайту на сервері, із слешем у кінці, напр. public_html/  або  demidi.wine/www/
+# Необовʼязкова змінна (Variables): FTP_PROTOCOL = ftps (за замовчуванням) або ftp.
+
+name: Deploy to MiroHost
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # ручний запуск: вкладка Actions → Deploy to MiroHost → Run workflow
+
+concurrency:
+  group: deploy-mirohost
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Отримати код
+        uses: actions/checkout@v4
+
+      - name: Встановити Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Встановити залежності
+        run: npm ci
+
+      - name: Зібрати сайт (робоча версія, з індексацією)
+        run: npm run build
+
+      - name: Завантажити на MiroHost (FTPS)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          # Не стирати все на сервері: дія завантажує лише змінені файли й видаляє тільки ті,
+          # що сама завантажила раніше (стан у .ftp-deploy-sync-state.json на сервері).
+          # Файли старого сайту, яких вона не завантажувала, лишаються на місці.
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+
+      # Варіант для SFTP (якщо на тарифі є SSH-доступ): закоментуйте крок вище і розкоментуйте цей.
+      # Секрети ті самі; FTP_SERVER_DIR — повний шлях, напр. /home/user/demidi.wine/www/
+      # - name: Завантажити на MiroHost (SFTP)
+      #   uses: wlixcc/SFTP-Deploy-Action@v1.2.5
+      #   with:
+      #     server: ${{ secrets.FTP_SERVER }}
+      #     username: ${{ secrets.FTP_USERNAME }}
+      #     password: ${{ secrets.FTP_PASSWORD }}
+      #     port: 22
+      #     local_path: ./dist/*
+      #     remote_path: ${{ secrets.FTP_SERVER_DIR }}
+      #     sftp_only: true

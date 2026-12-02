@@ -1,0 +1,237 @@
+---
+import { Image } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('hero');
+---
+
+<section class="hero" id="top" data-hero>
+  <div class="hero__media" data-hero-media>
+    <Image
+      class="hero__img"
+      src={t.image}
+      alt={t.imageAlt}
+      widths={[720, 1280, 1920, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+
+  <div class="hero__content container">
+    <p class="eyebrow hero__eyebrow" data-hero-fade>{t.eyebrow}</p>
+    <h1 class="hero__title">
+      {
+        t.titleLines.map((line) => (
+          <span class="hero__line">
+            <span class="hero__line-inner" data-hero-line>
+              {line}
+            </span>
+          </span>
+        ))
+      }
+    </h1>
+    <div class="hero__bottom">
+      <p class="hero__lead" data-hero-fade>{t.lead}</p>
+      <div class="hero__ctas" data-hero-fade>
+        <Button href={t.primary.href}>{t.primary.label}</Button>
+        <Button href={t.secondary.href} variant="light">{t.secondary.label}</Button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__badge" aria-hidden="true" data-hero-fade>
+    <svg viewBox="0 0 120 120" class="hero__badge-ring">
+      <defs><path id="hero-circle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"></path></defs>
+      <text><textPath href="#hero-circle">{t.badge} · {t.badge} ·</textPath></text>
+    </svg>
+  </div>
+
+  <a class="hero__scroll" href="#about" data-hero-fade>
+    <span>{t.scrollLabel}</span>
+    <span class="hero__scroll-line" aria-hidden="true"></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 100svh;
+    padding-block: calc(var(--header-h) + var(--space-lg)) var(--space-xl);
+    color: var(--color-cream);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--color-bordeaux-ink);
+  }
+  .hero__media {
+    position: absolute;
+    inset: -8% 0 0;
+    z-index: -2;
+  }
+  .hero :global(.hero__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 40%;
+  }
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--gradient-hero-scrim);
+  }
+
+  .hero__content {
+    display: grid;
+    gap: var(--space-md);
+  }
+  .hero__eyebrow {
+    color: var(--color-gold-soft);
+  }
+  .hero__title {
+    font-size: var(--fs-4xl);
+    font-weight: 300;
+    line-height: var(--lh-tight);
+    letter-spacing: -0.02em;
+  }
+  .hero__line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+  }
+  .hero__line-inner {
+    display: block;
+  }
+  .hero__line:nth-child(2) .hero__line-inner {
+    font-style: italic;
+    color: var(--color-gold-soft);
+  }
+  .hero__bottom {
+    display: grid;
+    gap: var(--space-md);
+  }
+  .hero__lead {
+    max-width: 34rem;
+    font-size: var(--fs-lg);
+    line-height: 1.55;
+    color: var(--color-cream-86);
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .hero__badge {
+    position: absolute;
+    top: calc(var(--header-h) + var(--space-md));
+    right: var(--gutter);
+    width: 6.5rem;
+    display: none;
+  }
+  .hero__badge-ring {
+    width: 100%;
+    animation: spin 22s linear infinite;
+  }
+  .hero__badge text {
+    fill: var(--color-gold-soft);
+    font-family: var(--font-body);
+    font-size: 9.5px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-sm);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    transform: translateX(-50%);
+    opacity: 0.8;
+  }
+  .hero__scroll-line {
+    width: var(--border-width);
+    height: 3rem;
+    background: linear-gradient(currentColor, transparent);
+    transform-origin: top;
+    animation: drip 2.2s var(--ease-in-out) infinite;
+  }
+  @keyframes drip {
+    0% {
+      transform: scaleY(0);
+    }
+    50% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    51% {
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hero__badge {
+      display: block;
+      width: 8rem;
+    }
+    .hero__bottom {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero__scroll {
+      display: flex;
+    }
+    .hero {
+      padding-bottom: var(--space-2xl);
+    }
+  }
+</style>
+
+<script>
+  import { gsap, onReady, prefersReducedMotion } from '../../scripts/gsap';
+
+  onReady(() => {
+    if (prefersReducedMotion()) return;
+    const hero = document.querySelector('[data-hero]');
+    if (!hero) return;
+
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    tl.from('[data-hero-media]', { scale: 1.18, duration: 2.4, ease: 'power3.out' })
+      .from('[data-hero-line]', { yPercent: 110, duration: 1.4, stagger: 0.12 }, 0.15)
+      .from('[data-hero-fade]', { y: 24, autoAlpha: 0, duration: 1.2, stagger: 0.1 }, 0.55);
+
+    // Паралакс фото і плавне згасання контенту при скролі
+    gsap.to('[data-hero-media]', {
+      yPercent: 14,
+      ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+    });
+    gsap.to('.hero__content', {
+      y: -80,
+      autoAlpha: 0.2,
+      ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'center center', end: 'bottom top', scrub: true },
+    });
+  });
+</script>

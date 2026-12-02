@@ -1,0 +1,60 @@
+{
+  "section": "site",
+  "name": "Vino Demidi",
+  "title": "Vino Demidi — виноробня у Дибинцях. Унікальні ґрунти — унікальне вино",
+  "description": "Vino Demidi — сімейна виноробня на глиняних пагорбах Дибинців, колишнього центру українського гончарства. Червоні, білі та рожеві вина, дегустації та екскурсії.",
+  "skipLink": "Перейти до вмісту",
+  "nav": [
+    {
+      "label": "Історія",
+      "href": "/#about"
+    },
+    {
+      "label": "Теруар",
+      "href": "/#terroir"
+    },
+    {
+      "label": "Вина",
+      "href": "/wines/"
+    },
+    {
+      "label": "Дегустації",
+      "href": "/#visit"
+    },
+    {
+      "label": "Контакти",
+      "href": "/#contact"
+    }
+  ],
+  "cta": {
+    "label": "Замовити вино",
+    "href": "/wines/"
+  },
+  "menuLabel": "Меню",
+  "closeLabel": "Закрити",
+  "phone": "+38 050 403 35 69",
+  "phoneHref": "tel:+380504033569",
+  "email": "vino.demidi@gmail.com",
+  "address": "вул. Кирієнка Валерія, 37-А, с. Дибинці, Київська обл., 09714",
+  "hours": "Пн–Пт: 08:00–16:00",
+  "instagram": {
+    "label": "@vino.demidi",
+    "href": "https://www.instagram.com/vino.demidi"
+  },
+  "mapEmbed": "https://www.google.com/maps?q=%D0%B2%D1%83%D0%BB%D0%B8%D1%86%D1%8F%20%D0%9A%D0%B8%D1%80%D1%96%D1%94%D0%BD%D0%BA%D0%B0%20%D0%92%D0%B0%D0%BB%D0%B5%D1%80%D1%96%D1%8F%2037-%D0%90%2C%20%D0%94%D0%B8%D0%B1%D0%B8%D0%BD%D1%86%D1%96%2C%20%D0%9A%D0%B8%D1%97%D0%B2%D1%81%D1%8C%D0%BA%D0%B0%20%D0%BE%D0%B1%D0%BB.&output=embed",
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=%D0%B2%D1%83%D0%BB%D0%B8%D1%86%D1%8F%20%D0%9A%D0%B8%D1%80%D1%96%D1%94%D0%BD%D0%BA%D0%B0%20%D0%92%D0%B0%D0%BB%D0%B5%D1%80%D1%96%D1%8F%2037-%D0%90%2C%20%D0%94%D0%B8%D0%B1%D0%B8%D0%BD%D1%86%D1%96%2C%20%D0%9A%D0%B8%D1%97%D0%B2%D1%81%D1%8C%D0%BA%D0%B0%20%D0%BE%D0%B1%D0%BB.",
+  "legal": [
+    {
+      "label": "Доставка та оплата",
+      "href": "/dostavka-ta-oplata"
+    },
+    {
+      "label": "Договір оферти",
+      "href": "/dogovir-oferty"
+    },
+    {
+      "label": "Політика конфіденційності",
+      "href": "/privacy/"
+    }
+  ]
+}

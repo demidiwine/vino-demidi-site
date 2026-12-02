@@ -1,0 +1,142 @@
+---
+import { getSection } from '../../lib/content';
+
+const t = await getSection('contact');
+const site = await getSection('site');
+const rows = [
+  { label: t.labels.phone, value: site.phone, href: site.phoneHref },
+  { label: t.labels.email, value: site.email, href: `mailto:${site.email}` },
+  { label: t.labels.address, value: site.address, href: site.mapLink },
+  { label: t.labels.hours, value: site.hours },
+  { label: t.labels.social, value: site.instagram.label, href: site.instagram.href },
+];
+---
+
+<section class="contact" id="contact">
+  <div class="container contact__grid">
+    <div class="contact__info">
+      <p class="eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="section-title contact__title" data-reveal>{t.title}</h2>
+      <p class="contact__lead" data-reveal>{t.lead}</p>
+
+      <dl class="contact__list" data-reveal-stagger>
+        {
+          rows.map((r) => (
+            <div class="contact__row">
+              <dt>{r.label}</dt>
+              <dd>
+                {r.href ? (
+                  <a href={r.href} {...(/^https?:/.test(r.href) ? { target: '_blank', rel: 'noopener' } : {})}>
+                    {r.value}
+                  </a>
+                ) : (
+                  r.value
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="contact__map" data-reveal>
+      <iframe
+        src={site.mapEmbed}
+        title={t.mapTitle}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen></iframe>
+      <a class="contact__route" href={site.mapLink} target="_blank" rel="noopener">{t.routeLabel} ↗</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-block: var(--space-2xl);
+    background: var(--color-bg-alt);
+  }
+  .contact__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .contact__info {
+    display: grid;
+    align-content: start;
+    gap: var(--space-md);
+  }
+  .contact__lead {
+    font-size: var(--fs-lg);
+    color: var(--color-text-muted);
+    max-width: 34rem;
+  }
+  .contact__list {
+    display: grid;
+    margin: 0;
+    border-top: var(--border-width) solid var(--color-line);
+  }
+  .contact__row {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-sm);
+    padding-block: var(--space-sm);
+    border-bottom: var(--border-width) solid var(--color-line);
+  }
+  .contact__row dt {
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    padding-top: 0.2rem;
+  }
+  .contact__row dd {
+    margin: 0;
+    font-size: var(--fs-lg);
+    overflow-wrap: anywhere;
+  }
+  .contact__row a {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--dur-base) var(--ease-out);
+  }
+  .contact__row a:hover {
+    background-size: 100% 1px;
+    color: var(--color-accent);
+  }
+  .contact__map {
+    position: relative;
+    min-height: 22rem;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-line);
+    background: var(--color-surface-strong);
+  }
+  .contact__map iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: grayscale(1) contrast(1.05);
+  }
+  .contact__route {
+    position: absolute;
+    left: var(--space-sm);
+    bottom: var(--space-sm);
+    padding: var(--space-2xs) var(--space-sm);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  @media (min-width: 1024px) {
+    .contact__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .contact__map {
+      min-height: 100%;
+    }
+  }
+</style>
+

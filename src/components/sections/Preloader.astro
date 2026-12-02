@@ -1,0 +1,224 @@
+---
+import Logo from '../ui/Logo.astro';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('preloader');
+---
+
+<div class="preloader" id="preloader" role="status" aria-label={t.label}>
+  <div class="preloader__stage">
+    <Logo id="preloader-logo" class="preloader__logo" label="Vino Demidi" />
+  </div>
+  <button class="preloader__skip" type="button" data-skip>{t.skip}</button>
+</div>
+
+<style>
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-preloader);
+    display: none;
+    background: var(--color-preloader-bg);
+    color: var(--color-preloader-ink);
+  }
+  :global(html.is-preloading) .preloader {
+    display: block;
+  }
+  .preloader__stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse 55% 50% at 50% 50%, var(--color-preloader-glow), transparent 70%);
+  }
+  .preloader__stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, var(--color-preloader-vignette) 100%);
+  }
+  .preloader__logo {
+    width: min(70vw, 34rem);
+    max-height: 60vh;
+    visibility: hidden;
+  }
+  .preloader__logo:global(.is-ready) {
+    visibility: visible;
+  }
+  .preloader__logo :global(.shard) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .preloader__skip {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--space-md);
+    z-index: 1;
+    padding: var(--space-2xs) var(--space-sm);
+    border: var(--border-width) solid currentColor;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    opacity: 0.55;
+    transition: opacity var(--dur-fast);
+  }
+  .preloader__skip:hover,
+  .preloader__skip:focus-visible {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import { gsap } from '../../scripts/gsap';
+
+  const root = document.documentElement;
+  const el = document.getElementById('preloader');
+  const svg = document.getElementById('preloader-logo') as SVGSVGElement | null;
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function markReady() {
+    if (root.dataset.ready === 'true') return;
+    root.dataset.ready = 'true';
+    root.classList.remove('is-preloading');
+    try {
+      localStorage.setItem('demidi-preloaded', '1'); // лише перший візит
+    } catch {}
+    document.dispatchEvent(new Event('site:ready'));
+  }
+
+  /* Анімація логотипа: уламки птаха злітаються, літери виїжджають з-під маски */
+  function playLogo(): number {
+    if (!svg) return 0;
+    const art = svg.querySelector('.logo__art') as SVGGElement;
+    const items = Array.from(art.querySelectorAll('path, polygon, rect')) as SVGGraphicsElement[];
+    const shards: { el: SVGGraphicsElement; cx: number; cy: number }[] = [];
+    const letters: typeof shards = [];
+    items.forEach((node) => {
+      const b = node.getBBox();
+      const item = { el: node, cx: b.x + b.width / 2, cy: b.y + b.height / 2 };
+      (item.cx < 68 ? shards : letters).push(item);
+    });
+
+    const defs = document.createElementNS(NS, 'defs');
+    defs.innerHTML =
+      '<clipPath id="pl-row1"><rect x="66" y="18" width="160" height="46"/></clipPath>' +
+      '<clipPath id="pl-row2"><rect x="66" y="64" width="160" height="44"/></clipPath>';
+    svg.prepend(defs);
+
+    const row1 = letters.filter((l) => l.cy < 64).sort((a, b) => a.cx - b.cx);
+    const row2 = letters.filter((l) => l.cy >= 64).sort((a, b) => a.cx - b.cx);
+    const wrap = (list: typeof shards, clip: string) => {
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('clip-path', `url(#${clip})`);
+      art.appendChild(g);
+      list.forEach((l) => g.appendChild(l.el));
+    };
+    wrap(row1, 'pl-row1');
+    wrap(row2, 'pl-row2');
+
+    let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+    shards.forEach((s) => {
+      const b = s.el.getBBox();
+      minX = Math.min(minX, b.x);
+      minY = Math.min(minY, b.y);
+      maxX = Math.max(maxX, b.x + b.width);
+      maxY = Math.max(maxY, b.y + b.height);
+      s.el.classList.add('shard');
+    });
+    const bx = (minX + maxX) / 2;
+    const by = (minY + maxY) / 2;
+
+    let seed = 7;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    shards.sort((a, b) => a.cy - b.cy);
+
+    const cs = getComputedStyle(root);
+    const ink = cs.getPropertyValue('--color-preloader-ink').trim();
+    const wine = cs.getPropertyValue('--color-preloader-wine').trim();
+    svg.classList.add('is-ready');
+
+    const T0 = 250, STAGGER = 75, DUR = 1400;
+    shards.forEach((s, i) => {
+      const dx = s.cx - bx, dy = s.cy - by;
+      const len = Math.hypot(dx, dy) || 1;
+      const push = 34 + rand() * 40;
+      const tx = (dx / len) * push + (rand() - 0.5) * 26;
+      const ty = (dy / len) * push - 18 - rand() * 22;
+      const rot = (rand() - 0.5) * 90;
+      const delay = T0 + i * STAGGER;
+      s.el.animate(
+        [
+          { transform: `translate(${tx}px,${ty}px) rotate(${rot}deg) scale(.7)`, opacity: 0 },
+          { opacity: 1, offset: 0.35 },
+          { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
+        ],
+        { duration: DUR, delay, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' },
+      );
+      s.el.animate([{ fill: wine }, { fill: wine, offset: 0.4 }, { fill: ink }], {
+        duration: DUR + 900,
+        delay,
+        easing: 'ease-out',
+        fill: 'both',
+      });
+    });
+
+    const L0 = 1750;
+    const slide = (list: typeof shards, start: number, step: number) =>
+      list.forEach((l, i) =>
+        l.el.animate([{ transform: 'translateY(46px)' }, { transform: 'translateY(0)' }], {
+          duration: 950,
+          delay: start + i * step,
+          easing: 'cubic-bezier(.19,1,.22,1)',
+          fill: 'both',
+        }),
+      );
+    slide(row1, L0, 95);
+    slide(row2, L0 + 260, 75);
+
+    return L0 + 260 + row2.length * 75 + 950; // загальна тривалість, мс
+  }
+
+  function leave() {
+    if (!el) return markReady();
+    if (reduce) {
+      gsap.to(el, { autoAlpha: 0, duration: 0.3, onComplete: () => { el.remove(); markReady(); } });
+      return;
+    }
+    gsap
+      .timeline({ onComplete: () => el.remove() })
+      .to(svg, { scale: 0.92, autoAlpha: 0, duration: 0.6, ease: 'power2.in' })
+      .add(markReady, '-=0.1')
+      .to(el, { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, '<');
+  }
+
+  if (root.classList.contains('is-preloading') && el) {
+    // позначаємо одразу на старті: навіть якщо відвідувач піде раніше, прелоадер більше не покажемо
+    try {
+      localStorage.setItem('demidi-preloaded', '1');
+    } catch {}
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      leave();
+    };
+    el.querySelector('[data-skip]')?.addEventListener('click', finish);
+    const total = reduce ? 400 : playLogo() + 450;
+    // чекаємо і анімацію, і завантаження сторінки
+    const loaded = new Promise<void>((r) =>
+      document.readyState === 'complete' ? r() : window.addEventListener('load', () => r(), { once: true }),
+    );
+    const timer = new Promise<void>((r) => setTimeout(r, total));
+    Promise.all([loaded, timer]).then(finish);
+    setTimeout(finish, total + 4000); // запасний вихід, якщо щось довго вантажиться
+  } else {
+    el?.remove();
+    markReady();
+  }
+</script>

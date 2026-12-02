@@ -1,0 +1,96 @@
+---
+import '@fontsource/cormorant-garamond/300.css';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/300-italic.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+
+import Preloader from '../components/sections/Preloader.astro';
+import AgeGate from '../components/sections/AgeGate.astro';
+import Header from '../components/sections/Header.astro';
+import Footer from '../components/sections/Footer.astro';
+import QuestionForm from '../components/sections/QuestionForm.astro';
+import CartDrawer from '../components/sections/CartDrawer.astro';
+import ThankYouModal from '../components/ui/ThankYouModal.astro';
+import { getSection } from '../lib/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  overHero?: boolean;
+  image?: string;
+}
+const site = await getSection('site');
+const { title = site.title, description = site.description, overHero = false, image } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {import.meta.env.PUBLIC_PREVIEW === 'true' && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+
+    <!-- Прелоадер і прапорець анімацій встановлюються до першого кадру.
+         Сайт має лише світлу тему; варіант прелоадера обирається через prefers-color-scheme у tokens.css -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduce) d.classList.add('js-motion');
+        var seen = null;
+        try { seen = localStorage.getItem('demidi-preloaded'); } catch (e) {} // прелоадер — тільки при першому вході на сайт
+        if (!seen && !/[?&]nopreloader/.test(location.search)) d.classList.add('is-preloading');
+        if (/[?&]preloader/.test(location.search)) d.classList.add('is-preloading');
+        // Запобіжник: якщо скрипти не завантажились, показуємо контент
+        setTimeout(function () {
+          if (d.dataset.ready !== 'true') {
+            d.classList.remove('js-motion', 'is-preloading');
+          }
+        }, 10000);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{site.skipLink}</a>
+    <Preloader />
+    <Header overHero={overHero} />
+    <main id="main">
+      <slot />
+      <QuestionForm />
+    </main>
+    <Footer />
+    <CartDrawer />
+    <ThankYouModal />
+    <AgeGate />
+
+    <script>
+      import { initReveals, onReady, ScrollTrigger } from '../scripts/gsap';
+
+      // Єдина для всього сайту плавна поява блоків при скролі
+      onReady(() => {
+        initReveals();
+        // Після того як усі секції створили свої тригери (у т.ч. закріплення таймлайну),
+        // впорядковуємо їх і перераховуємо позиції.
+        requestAnimationFrame(() => {
+          ScrollTrigger.sort();
+          ScrollTrigger.refresh();
+        });
+      });
+    </script>
+  </body>
+</html>

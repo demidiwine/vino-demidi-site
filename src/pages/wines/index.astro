@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import Wines from '../../components/sections/Wines.astro';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('wines');
+---
+
+<Base title={t.page.title} description={t.page.description}>
+  <Wines variant="catalog" />
+</Base>

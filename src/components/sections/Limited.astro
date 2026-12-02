@@ -1,0 +1,241 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Button from '../ui/Button.astro';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('limited');
+const wine = await getEntry(t.wine);
+const second = await getEntry(t.second.wine);
+if (!wine || !second) throw new Error('Limited: wine reference not found');
+---
+
+<section class="limited" id="limited" data-limited>
+  <div class="limited__word" aria-hidden="true" data-limited-word>{t.title}</div>
+
+  <div class="container limited__grid">
+    <div class="limited__copy">
+      <p class="eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="section-title limited__title" data-reveal>{t.title}</h2>
+      <p class="limited__lead" data-reveal>{t.lead}</p>
+      <dl class="limited__facts" data-reveal-stagger>
+        {
+          t.facts.map((f) => (
+            <div class="limited__fact">
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div data-reveal>
+        <Button href={`/wines/${wine.id}`} variant="light">{t.cta}</Button>
+      </div>
+    </div>
+
+    <div class="limited__bottle-wrap" data-reveal>
+      <span class="limited__halo" aria-hidden="true"></span>
+      <Image
+        class="limited__bottle"
+        src={wine.data.image}
+        alt={wine.data.imageAlt}
+        widths={[300, 380]}
+        sizes="(min-width: 1024px) 22vw, 50vw"
+        data-limited-bottle
+      />
+    </div>
+
+    <a class="limited__second" href={`/wines/${second.id}`} data-reveal>
+      <Image class="limited__second-img" src={second.data.image} alt={second.data.imageAlt} widths={[180]} sizes="6rem" />
+      <span class="limited__second-body">
+        <span class="limited__second-eyebrow">{t.second.eyebrow}</span>
+        <span class="limited__second-title">{t.second.title}</span>
+        <span class="limited__second-text">{t.second.text}</span>
+        <span class="limited__second-cta">{t.second.cta} →</span>
+      </span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .limited {
+    position: relative;
+    padding-block: var(--space-2xl);
+    background: var(--color-black);
+    color: var(--color-cream);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .limited__word {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: -1;
+    font-family: var(--font-display);
+    font-size: clamp(8rem, 30vw, 30rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-bordeaux);
+    transform: translateY(-50%);
+    opacity: 0.9;
+  }
+  .limited__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .limited__copy {
+    display: grid;
+    align-content: center;
+    gap: var(--space-md);
+  }
+  .limited .eyebrow {
+    color: var(--color-gold);
+  }
+  .limited__title {
+    font-style: italic;
+    color: var(--color-gold-soft);
+  }
+  .limited__lead {
+    max-width: 32rem;
+    font-size: var(--fs-lg);
+    opacity: 0.8;
+  }
+  .limited__facts {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: var(--space-lg);
+    margin: 0;
+    padding-block: var(--space-sm);
+    border-block: var(--border-width) solid var(--color-bordeaux);
+  }
+  .limited__fact {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .limited__fact dt {
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+  .limited__fact dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    color: var(--color-gold);
+  }
+
+  .limited__bottle-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 26rem;
+  }
+  .limited__halo {
+    position: absolute;
+    width: min(80vw, 30rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--color-bordeaux), transparent);
+    filter: blur(10px);
+  }
+  .limited :global(.limited__bottle) {
+    position: relative;
+    width: auto;
+    height: min(70vh, 34rem);
+    filter: drop-shadow(0 3rem 2rem var(--color-black));
+  }
+
+  .limited__second {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    border: var(--border-width) solid var(--color-bordeaux);
+    border-radius: var(--radius-lg);
+    transition:
+      border-color var(--dur-base),
+      background-color var(--dur-base);
+  }
+  .limited__second:hover {
+    border-color: var(--color-gold);
+    background: var(--color-bordeaux-ink);
+  }
+  .limited :global(.limited__second-img) {
+    width: 100%;
+    height: auto;
+  }
+  .limited__second-body {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+  .limited__second-eyebrow {
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+  .limited__second-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    line-height: 1;
+  }
+  .limited__second-text {
+    font-size: var(--fs-sm);
+    opacity: 0.75;
+  }
+  .limited__second-cta {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--color-gold);
+  }
+
+  @media (min-width: 1024px) {
+    .limited__grid {
+      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-areas:
+        'copy bottle'
+        'second bottle';
+      align-items: center;
+    }
+    .limited__copy {
+      grid-area: copy;
+    }
+    .limited__bottle-wrap {
+      grid-area: bottle;
+      min-height: 40rem;
+    }
+    .limited__second {
+      grid-area: second;
+      max-width: 34rem;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, onReady, prefersReducedMotion } from '../../scripts/gsap';
+
+  onReady(() => {
+    if (prefersReducedMotion()) return;
+    const section = document.querySelector<HTMLElement>('[data-limited]');
+    if (!section) return;
+
+    gsap.fromTo(
+      section.querySelector('[data-limited-word]'),
+      { xPercent: 5 },
+      { xPercent: -45, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } },
+    );
+
+    gsap.fromTo(
+      section.querySelector('[data-limited-bottle]'),
+      { y: 120, rotate: -10 },
+      { y: -40, rotate: 6, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } },
+    );
+
+  });
+</script>

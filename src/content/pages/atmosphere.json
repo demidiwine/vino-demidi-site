@@ -1,0 +1,46 @@
+{
+  "section": "atmosphere",
+  "eyebrow": "Атмосфера",
+  "title": "Життя виноробні",
+  "lead": "Пікніки серед лози, вечері з друзями й моменти, заради яких варто відкрити пляшку.",
+  "items": [
+    {
+      "video": "/video/reel-2.mp4",
+      "image": "../../assets/images/gallery/reel-2-poster.jpg",
+      "alt": "Пляшка рожевого вина Майоліка в теплому світлі",
+      "caption": "Майоліка 2025"
+    },
+    {
+      "image": "../../assets/images/gallery/grapes-girl.jpg",
+      "alt": "Дівчина куштує гроно червоного винограду",
+      "caption": "Смак збору"
+    },
+    {
+      "video": "/video/reel-1.mp4",
+      "image": "../../assets/images/gallery/reel-1-poster.jpg",
+      "alt": "Майоліка на святковому столі з виноградом",
+      "caption": "Пікнік у Дибинцях"
+    },
+    {
+      "image": "../../assets/images/gallery/odesa-corks.jpg",
+      "alt": "Пляшка Одеський чорний серед корків Vino Demidi",
+      "caption": "Одеський чорний"
+    },
+    {
+      "video": "/video/reel-3.mp4",
+      "image": "../../assets/images/gallery/reel-3-poster.jpg",
+      "alt": "Подача вина до салату з морепродуктами",
+      "caption": "Вино до столу"
+    },
+    {
+      "image": "../../assets/images/gallery/odesa-flatlay.jpg",
+      "alt": "Пляшка Одеського чорного з виноградом і полуницею на білій тканині",
+      "caption": "Одеський чорний"
+    }
+  ],
+  "cta": {
+    "label": "Більше в Instagram",
+    "href": "https://www.instagram.com/vino.demidi"
+  },
+  "dragHint": "Гортайте вбік"
+}

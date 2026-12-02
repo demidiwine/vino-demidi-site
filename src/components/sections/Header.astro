@@ -1,0 +1,339 @@
+---
+import Logo from '../ui/Logo.astro';
+import CartIcon from '../ui/CartIcon.astro';
+import { getSection } from '../../lib/content';
+
+interface Props {
+  overHero?: boolean;
+}
+const { overHero = false } = Astro.props;
+const site = await getSection('site');
+const cart = await getSection('cart');
+---
+
+<header class:list={['header', { 'is-over-hero': overHero }]} id="site-header" data-header>
+  <div class="header__inner">
+    <a class="header__logo" href="/" aria-label={site.name}>
+      <Logo class="header__mark" label={site.name} />
+    </a>
+
+    <nav class="header__nav" aria-label={site.menuLabel}>
+      <ul>
+        {site.nav.map((item) => <li><a href={item.href} class="header__link">{item.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+
+      <a class="cart-btn" href="/cart/" data-cart-open data-label={cart.headerLabel} aria-label={cart.headerLabel}>
+        <CartIcon size={22} />
+        <span class="cart-btn__count" data-cart-count hidden>0</span>
+      </a>
+
+      <a class="header__cta u-fill" href={site.cta.href}>{site.cta.label}</a>
+
+      <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" data-burger>
+        <span class="visually-hidden" data-burger-label data-open={site.menuLabel} data-close={site.closeLabel}>{site.menuLabel}</span>
+        <span class="burger__line burger__line--top" aria-hidden="true"></span>
+        <span class="burger__line burger__line--bottom" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="menu" id="mobile-menu" hidden data-menu>
+    <nav aria-label={site.menuLabel}>
+      <ul class="menu__list">
+        {site.nav.map((item, i) => (
+          <li>
+            <a href={item.href} class="menu__link" data-menu-link>
+              <span class="menu__index">0{i + 1}</span>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu__foot">
+      <a href={site.phoneHref}>{site.phone}</a>
+      <a href={site.instagram.href} target="_blank" rel="noopener">{site.instagram.label}</a>
+    </div>
+    <a class="menu__logo" href="/" aria-label={site.name} data-menu-link>
+      <Logo class="menu__mark" label={site.name} />
+    </a>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-header);
+    color: var(--color-text);
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      color var(--dur-base) ease;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-header-bg);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    border-bottom: var(--border-width) solid var(--color-line);
+    transition: opacity var(--dur-base) ease;
+  }
+  .header.is-over-hero:not(.is-scrolled):not(.is-open) {
+    color: var(--color-cream);
+  }
+  .header.is-over-hero:not(.is-scrolled):not(.is-open)::before {
+    opacity: 0;
+  }
+  .header.is-hidden:not(.is-open) {
+    transform: translateY(-100%);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    width: min(100% - 2 * var(--gutter), var(--container));
+    height: var(--header-h);
+    margin-inline: auto;
+  }
+  .header__logo {
+    display: block;
+    flex-shrink: 0;
+  }
+  .header :global(.header__mark) {
+    width: 4.25rem;
+  }
+
+  .header__nav {
+    display: none;
+  }
+  .header__nav ul {
+    display: flex;
+    gap: var(--space-md);
+  }
+  .header__link {
+    position: relative;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding-block: var(--space-2xs);
+  }
+  .header__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.2rem;
+    height: var(--border-width);
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .header__link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .header__cta {
+    display: none;
+    padding: var(--space-2xs) var(--space-sm);
+    border: var(--border-width) solid currentColor;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  /* Cart */
+  .cart-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    transition: color var(--dur-fast);
+  }
+  .cart-btn:hover {
+    color: var(--color-accent);
+  }
+  .header.is-over-hero:not(.is-scrolled):not(.is-open) .cart-btn:hover {
+    color: var(--color-gold-soft);
+  }
+  .cart-btn__count {
+    position: absolute;
+    top: 0.2rem;
+    right: 0.1rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding-inline: 0.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .cart-btn__count[hidden] {
+    display: none;
+  }
+
+  /* Burger */
+  .burger {
+    position: relative;
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  /* Обидві лінії центровані в кнопці: у закритому стані зсунуті вгору/вниз,
+     у відкритому — повертаються в центр і перехрещуються рівним хрестиком */
+  .burger__line {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.5rem;
+    height: 1.5px;
+    margin: -0.75px 0 0 -0.75rem;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .burger__line--top {
+    transform: translateY(-0.25rem);
+  }
+  .burger__line--bottom {
+    transform: translateY(0.25rem);
+  }
+  .burger[aria-expanded='true'] .burger__line--top {
+    transform: rotate(45deg);
+  }
+  .burger[aria-expanded='true'] .burger__line--bottom {
+    transform: rotate(-45deg);
+  }
+
+  /* Mobile menu */
+  .menu {
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    z-index: var(--z-menu);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--gutter) calc(var(--space-lg) + env(safe-area-inset-bottom));
+    background: var(--color-bg);
+    color: var(--color-text);
+    overflow-y: auto;
+  }
+  .menu[hidden] {
+    display: none;
+  }
+  .menu__list {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .menu__link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    font-family: var(--font-display);
+    font-size: var(--fs-3xl);
+    line-height: 1.1;
+  }
+  .menu__index {
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    color: var(--color-accent);
+    letter-spacing: var(--tracking-wide);
+  }
+  .menu__foot {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-top: var(--space-md);
+    border-top: var(--border-width) solid var(--color-line);
+    color: var(--color-text-muted);
+  }
+  .menu__logo {
+    display: block;
+    align-self: center;
+    flex-shrink: 0;
+    margin-top: var(--space-lg);
+    color: var(--color-text);
+  }
+  .menu :global(.menu__mark) {
+    width: clamp(7.5rem, 36vw, 10rem);
+  }
+
+  @media (min-width: 1024px) {
+    .header :global(.header__mark) {
+      width: 5rem;
+    }
+    .header__nav,
+    .header__cta {
+      display: block;
+    }
+    .burger,
+    .menu {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+
+  /* ---------- Hide on scroll down, show on scroll up ---------- */
+  let lastY = window.scrollY;
+  let ticking = false;
+  const onScroll = () => {
+    const y = window.scrollY;
+    header?.classList.toggle('is-scrolled', y > 40);
+    header?.classList.toggle('is-hidden', y > lastY && y > 320);
+    lastY = y;
+    ticking = false;
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        requestAnimationFrame(onScroll);
+        ticking = true;
+      }
+    },
+    { passive: true },
+  );
+  onScroll();
+
+  /* ---------- Mobile menu ---------- */
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const label = document.querySelector<HTMLElement>('[data-burger-label]');
+  const setMenu = (open: boolean) => {
+    if (!burger || !menu) return;
+    burger.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+    header?.classList.toggle('is-open', open);
+    document.body.classList.toggle('is-locked', open);
+    if (label) label.textContent = open ? label.dataset.close! : label.dataset.open!;
+  };
+  burger?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMenu(false);
+  });
+</script>

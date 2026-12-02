@@ -1,0 +1,410 @@
+---
+import { Image, getImage } from 'astro:assets';
+import CartIcon from '../ui/CartIcon.astro';
+import QtyStepper from '../ui/QtyStepper.astro';
+import PairingIcon from '../ui/PairingIcon.astro';
+import AwardBadge from '../ui/AwardBadge.astro';
+import { render, type CollectionEntry } from 'astro:content';
+import { getSection, formatPrice } from '../../lib/content';
+
+interface Props {
+  wine: CollectionEntry<'wines'>;
+}
+const { wine } = Astro.props;
+const w = wine.data;
+const { Content } = await render(wine);
+const t = await getSection('winePage');
+const list = await getSection('wines');
+const site = await getSection('site');
+const L = t.specLabels;
+const cart = await getSection('cart');
+const available = w.price > 0;
+const thumb = await getImage({ src: w.image, width: 160, format: 'webp' });
+const item = JSON.stringify({ slug: wine.id, name: w.name, price: w.price, image: thumb.src });
+
+const specs = [
+  { label: L.vintage, value: w.vintage?.toString() },
+  { label: L.color, value: list.colorLabels[w.color] },
+  { label: L.sweetness, value: w.sweetness },
+  { label: L.abv, value: w.abv },
+  { label: L.volume, value: w.volume },
+  { label: L.grapes, value: w.grapes },
+  { label: L.region, value: t.region },
+  { label: L.aroma, value: w.aroma },
+  { label: L.taste, value: w.taste },
+  { label: L.aging, value: w.aging },
+  { label: L.serving, value: w.serving },
+].filter((s): s is { label: string; value: string } => Boolean(s.value));
+---
+
+<article class="wine" data-color={w.color}>
+  <div class="container wine__grid">
+    <div class="wine__visual">
+      <div class="wine__stage" data-wine-stage>
+        <span class="wine__halo" aria-hidden="true"></span>
+        <span class="wine__name-bg" aria-hidden="true">{w.name}</span>
+        <Image
+          class="wine__bottle"
+          src={w.image}
+          alt={w.imageAlt}
+          widths={[300, 380]}
+          sizes="(min-width: 1024px) 26vw, 60vw"
+          loading="eager"
+          data-wine-bottle
+        />
+      </div>
+    </div>
+
+    <div class="wine__info">
+      <a class="wine__back" href={t.back.href}>← {t.back.label}</a>
+      <p class="eyebrow" data-wine-in>
+        {list.colorLabels[w.color]}{w.vintage && ` · ${w.vintage}`} · {w.volume}
+      </p>
+      <h1 class="wine__title" data-wine-in>{w.name}</h1>
+      {
+        (w.awards.length > 0 || w.badge) && (
+          <div class="wine__labels" data-wine-in>
+            {w.awards.map((a) => <AwardBadge label={a} size="md" />)}
+            {w.badge && <p class="wine__badge">{w.badge}</p>}
+          </div>
+        )
+      }
+      <p class="wine__tagline" data-wine-in>{w.tagline}</p>
+      <p class="wine__full" data-wine-in>{w.fullName}</p>
+
+      <div class="wine__buy" data-wine-in>
+        <p class="wine__price">{formatPrice(w.price)} <span>{list.currency}</span></p>
+        <div class="wine__buy-actions" data-qty-scope>
+          {
+            available ? (
+              <>
+                <QtyStepper id="wine-qty" label={cart.qtyLabel} decrease={cart.decrease} increase={cart.increase} />
+                <button class="wine__btn wine__btn--solid wine__add u-fill u-fill--wine" type="button" data-add-to-cart data-open-drawer data-item={item}>
+                  <CartIcon size={18} />
+                  {cart.addToCart}
+                </button>
+              </>
+            ) : (
+              <button class="wine__btn" type="button" disabled>{cart.unavailable}</button>
+            )
+          }
+        </div>
+        <p class="wine__buy-note">{t.orderText}</p>
+        <div class="wine__alt">
+          <a class="wine__alt-link" href={site.phoneHref}>{t.orderCall}</a>
+          <a class="wine__alt-link" href={site.instagram.href} target="_blank" rel="noopener">{t.orderWrite}</a>
+        </div>
+      </div>
+
+      <section class="wine__block" aria-labelledby="story" data-reveal>
+        <h2 class="wine__h2" id="story">{t.storyTitle}</h2>
+        <div class="wine__story"><Content /></div>
+      </section>
+
+      <section class="wine__block" aria-labelledby="specs" data-reveal>
+        <h2 class="wine__h2" id="specs">{t.specsTitle}</h2>
+        <dl class="wine__specs">
+          {
+            specs.map((s) => (
+              <div class="wine__spec">
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      {
+        w.pairing.length > 0 && (
+          <section class="wine__block" aria-labelledby="pairing" data-reveal>
+            <h2 class="wine__h2" id="pairing">{t.pairingTitle}</h2>
+            <ul class="wine__pairing">
+              {w.pairing.map((p) => (
+                <li>
+                  <PairingIcon label={p} />
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .wine {
+    padding-block: calc(var(--header-h) + var(--space-md)) var(--space-2xl);
+    background: var(--color-bg);
+  }
+  .wine__grid {
+    display: grid;
+    gap: var(--space-lg);
+  }
+  .wine__stage {
+    position: relative;
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    height: min(58vh, 30rem);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-line);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .wine__halo {
+    position: absolute;
+    width: 80%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--color-glow), transparent);
+    z-index: -1;
+  }
+  .wine__name-bg {
+    position: absolute;
+    z-index: -1;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(5rem, 18vw, 14rem);
+    line-height: 0.8;
+    text-align: center;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-line);
+    white-space: nowrap;
+  }
+  .wine :global(.wine__bottle) {
+    width: auto;
+    height: 88%;
+    max-width: none;
+    object-fit: contain;
+    filter: drop-shadow(var(--shadow-bottle));
+  }
+
+  .wine__info {
+    display: grid;
+    align-content: start;
+    gap: var(--space-sm);
+  }
+  .wine__back {
+    justify-self: start;
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-sm);
+  }
+  .wine__back:hover {
+    color: var(--color-accent);
+  }
+  .wine__title {
+    font-size: var(--fs-4xl);
+    font-weight: 300;
+    line-height: var(--lh-tight);
+  }
+  .wine__labels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+  .wine__badge {
+    justify-self: start;
+    padding: var(--space-3xs) var(--space-xs);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .wine__tagline {
+    font-family: var(--font-body);
+    font-size: var(--fs-lg);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  .wine__full {
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+  }
+  .wine__buy {
+    display: grid;
+    gap: var(--space-sm);
+    margin-block: var(--space-sm);
+    padding: var(--space-md);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .wine__price {
+    font-family: var(--font-body);
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .wine__price span {
+    font-size: var(--fs-lg);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+  .wine__buy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .wine__btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: var(--space-xs) var(--space-md);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .wine__btn--solid {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .wine__btn[disabled] {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+  }
+  .wine__add {
+    flex: 1;
+    justify-content: center;
+    gap: var(--space-2xs);
+    white-space: nowrap;
+  }
+  .wine__alt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-md);
+    font-size: var(--fs-sm);
+  }
+  .wine__alt-link {
+    color: var(--color-accent);
+    font-weight: 600;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--dur-base) var(--ease-out);
+  }
+  .wine__alt-link:hover {
+    background-size: 100% 1px;
+  }
+  .wine__buy-note {
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+  }
+
+  .wine__block {
+    display: grid;
+    gap: var(--space-sm);
+    padding-top: var(--space-md);
+    border-top: var(--border-width) solid var(--color-line);
+    margin-top: var(--space-sm);
+  }
+  .wine__h2 {
+    font-size: var(--fs-2xl);
+    font-weight: 400;
+  }
+  /* Опис вина: усі абзаци однакові; акценти — **жирним** у md-файлі вина */
+  .wine__story {
+    display: grid;
+    gap: var(--space-sm);
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
+    line-height: 1.7;
+    color: var(--color-text);
+  }
+  .wine__story :global(strong) {
+    font-weight: 600;
+  }
+  .wine__specs {
+    display: grid;
+    margin: 0;
+  }
+  .wine__spec {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 36%) 1fr;
+    gap: var(--space-sm);
+    padding-block: var(--space-xs);
+    border-bottom: var(--border-width) solid var(--color-line);
+  }
+  .wine__spec dt {
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    padding-top: 0.2rem;
+  }
+  .wine__spec dd {
+    margin: 0;
+  }
+  .wine__pairing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+  .wine__pairing li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-sm);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+  }
+
+  .wine__pairing :global(.pairing-icon) {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
+  @media (min-width: 1024px) {
+    .wine__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+    }
+    .wine__visual {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-md));
+      align-self: start;
+    }
+    .wine__stage {
+      height: calc(100vh - var(--header-h) - 2 * var(--space-md));
+      max-height: 52rem;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, onReady, prefersReducedMotion } from '../../scripts/gsap';
+
+  onReady(() => {
+    if (prefersReducedMotion()) return;
+    gsap.from('[data-wine-bottle]', { y: 80, rotate: -6, autoAlpha: 0, duration: 1.6, ease: 'expo.out' });
+    gsap.from('.wine__name-bg', { xPercent: 20, autoAlpha: 0, duration: 2, ease: 'expo.out' });
+    gsap.from('[data-wine-in]', { y: 30, autoAlpha: 0, duration: 1.1, stagger: 0.07, ease: 'expo.out', delay: 0.15 });
+
+    const stage = document.querySelector<HTMLElement>('[data-wine-stage]');
+    const bottle = document.querySelector<HTMLElement>('[data-wine-bottle]');
+    if (stage && bottle && window.matchMedia('(hover: hover)').matches) {
+      const rx = gsap.quickTo(bottle, 'rotate', { duration: 0.8, ease: 'power3' });
+      const x = gsap.quickTo(bottle, 'x', { duration: 0.8, ease: 'power3' });
+      stage.addEventListener('pointermove', (e) => {
+        const r = stage.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        rx(px * 8);
+        x(px * 30);
+      });
+      stage.addEventListener('pointerleave', () => {
+        rx(0);
+        x(0);
+      });
+    }
+  });
+</script>

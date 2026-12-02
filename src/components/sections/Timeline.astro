@@ -1,0 +1,197 @@
+---
+import { getSection } from '../../lib/content';
+
+const t = await getSection('timeline');
+---
+
+<section class="timeline" id="history" data-timeline>
+  <div class="timeline__pin" data-timeline-pin>
+    <header class="timeline__head container" data-reveal>
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 class="section-title timeline__title">{t.title}</h2>
+    </header>
+
+    <div class="timeline__viewport">
+      <ol class="timeline__track" data-timeline-track>
+        {
+          t.items.map((item) => (
+            <li class="timeline__item" data-timeline-item>
+              <span class="timeline__year">{item.year}</span>
+              <span class="timeline__dot" aria-hidden="true" />
+              <h3 class="timeline__item-title">{item.title}</h3>
+              <p class="timeline__text">{item.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="timeline__progress" aria-hidden="true"><span data-timeline-progress></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline {
+    background: var(--color-bg-contrast);
+    color: var(--color-text-on-contrast);
+    overflow: hidden;
+  }
+  .timeline__pin {
+    padding-block: var(--space-2xl);
+  }
+  .timeline__head {
+    display: grid;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+  }
+  .timeline .eyebrow {
+    color: var(--color-gold);
+  }
+  .timeline__title {
+    max-width: 18ch;
+  }
+
+  .timeline__viewport {
+    position: relative;
+  }
+  .timeline__track {
+    display: grid;
+    gap: var(--space-lg);
+    width: min(100% - 2 * var(--gutter), var(--container));
+    margin-inline: auto;
+    padding-left: var(--space-md);
+    border-left: var(--border-width) solid var(--color-cream-20);
+  }
+  .timeline__item {
+    position: relative;
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .timeline__year {
+    font-family: var(--font-display);
+    font-size: var(--fs-4xl);
+    font-weight: 300;
+    line-height: 0.9;
+    color: var(--color-gold);
+  }
+  .timeline__dot {
+    position: absolute;
+    top: 1.6rem;
+    left: calc(-1 * var(--space-md) - 0.375rem);
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--color-gold);
+    box-shadow: 0 0 0 0.375rem var(--color-bg-contrast);
+  }
+  .timeline__item-title {
+    font-size: var(--fs-xl);
+  }
+  .timeline__text {
+    max-width: 30ch;
+    opacity: 0.75;
+  }
+  .timeline__progress {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .timeline__pin {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: calc(var(--header-h) + var(--space-md)) var(--space-lg);
+    }
+    .timeline__track {
+      display: flex;
+      gap: 0;
+      width: max-content;
+      margin: 0;
+      padding: 0 var(--gutter) 0 max(var(--gutter), (100vw - var(--container)) / 2);
+      border: 0;
+    }
+    .timeline__item {
+      width: clamp(18rem, 26vw, 24rem);
+      padding: var(--space-lg) var(--space-lg) 0 0;
+      border-top: var(--border-width) solid var(--color-cream-20);
+    }
+    .timeline__dot {
+      top: -0.375rem;
+      left: 0;
+    }
+    .timeline__year {
+      font-size: var(--fs-display);
+    }
+    .timeline__progress {
+      display: block;
+      width: min(100% - 2 * var(--gutter), var(--container));
+      height: 2px;
+      margin: var(--space-lg) auto 0;
+      background: var(--color-cream-12);
+    }
+    .timeline__progress span {
+      display: block;
+      height: 100%;
+      background: var(--color-gold);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, onReady, REVEAL } from '../../scripts/gsap';
+
+  onReady(() => {
+    const section = document.querySelector<HTMLElement>('[data-timeline]');
+    const track = section?.querySelector<HTMLElement>('[data-timeline-track]');
+    if (!section || !track) return;
+
+    const mm = gsap.matchMedia();
+
+    // Десктоп: горизонтальний скрол із закріпленням секції
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      const distance = () => track.scrollWidth - window.innerWidth;
+      const tween = gsap.to(track, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: () => `+=${distance()}`,
+          pin: section.querySelector('[data-timeline-pin]'),
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      });
+      gsap.to('[data-timeline-progress]', {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: section, start: 'top top', end: () => `+=${distance()}`, scrub: true },
+      });
+      section.querySelectorAll('[data-timeline-item]').forEach((item) => {
+        gsap.from(item, {
+          y: REVEAL.y,
+          opacity: 0,
+          duration: REVEAL.duration,
+          ease: REVEAL.ease,
+          scrollTrigger: { trigger: item, containerAnimation: tween, start: 'left 90%', once: true },
+        });
+      });
+    });
+
+    // Мобільні: поява пунктів по черзі
+    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+      section.querySelectorAll('[data-timeline-item]').forEach((item) => {
+        gsap.from(item, {
+          y: REVEAL.y,
+          opacity: 0,
+          duration: REVEAL.duration,
+          ease: REVEAL.ease,
+          scrollTrigger: { trigger: item, start: REVEAL.start, once: true },
+        });
+      });
+    });
+
+  });
+</script>

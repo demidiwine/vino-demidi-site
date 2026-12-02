@@ -1,0 +1,97 @@
+---
+import { getSection } from '../../lib/content';
+
+/* Золотий шильдик нагороди з іконкою кубка та відблиском, що пробігає по «фользі». */
+interface Props {
+  label: string;
+  size?: 'sm' | 'md';
+}
+const { label, size = 'sm' } = Astro.props;
+const prefix = (await getSection('wines')).awardLabel; // для скрінрідерів: «Нагорода: Wine&Spirits Ukraine 2026»
+---
+
+<span class:list={['award', `award--${size}`]}>
+  <svg class="award__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 4h10v4.5a5 5 0 0 1-10 0V4Z" />
+    <path d="M7 6H4.5v1.5A3 3 0 0 0 7.4 10.5M17 6h2.5v1.5a3 3 0 0 1-2.9 3" />
+    <path d="M12 13.5V17M8.5 20h7M9.5 20l.5-3h4l.5 3" />
+  </svg>
+  <span class="award__text"><span class="visually-hidden">{prefix}: </span>{label}</span>
+</span>
+
+<style>
+  .award {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    max-width: 100%;
+    padding: 0.3em 0.75em 0.3em 0.6em;
+    border: var(--border-width) solid var(--color-gold-deep);
+    border-radius: var(--radius-md); /* текст може переноситись у 2 рядки — «пігулка» тоді виглядає овалом */
+    background: var(--gradient-gold-foil);
+    background-size: 200% 100%;
+    color: var(--color-black);
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      inset 0 -1px 0 rgb(28 26 25 / 0.18),
+      0 2px 6px -2px rgb(140 109 44 / 0.45);
+    overflow: hidden;
+    isolation: isolate;
+    transition: background-position var(--dur-slow) var(--ease-out);
+  }
+  .award--sm {
+    font-size: var(--fs-xs);
+  }
+  .award--md {
+    font-size: var(--fs-sm);
+    padding: 0.4em 0.95em 0.4em 0.75em;
+  }
+  .award__icon {
+    flex-shrink: 0;
+    width: 1.15em;
+    height: 1.15em;
+  }
+  .award__text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  /* Відблиск світла на золоті: діагональна смуга пробігає зліва направо */
+  .award::after {
+    content: '';
+    position: absolute;
+    inset: -50% auto -50% -60%;
+    z-index: 1;
+    width: 45%;
+    background: linear-gradient(100deg, transparent 0%, rgb(255 255 255 / 0) 20%, rgb(255 255 255 / 0.75) 50%, rgb(255 255 255 / 0) 80%, transparent 100%);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    animation: award-sheen 4.5s var(--ease-in-out) infinite;
+  }
+  @keyframes award-sheen {
+    0%,
+    55% {
+      left: -60%;
+    }
+    100% {
+      left: 130%;
+    }
+  }
+  @media (hover: hover) {
+    :global(.card:hover) .award,
+    .award:hover {
+      background-position: 100% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .award::after {
+      display: none;
+    }
+  }
+</style>

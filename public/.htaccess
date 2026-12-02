@@ -1,0 +1,65 @@
+# ---------- Vino Demidi: налаштування сервера Apache (MiroHost) ----------
+# Основний домен сайту: demidi.wine. Якщо домен інший — замініть його в блоці «Переадресації».
+
+Options -Indexes
+DirectoryIndex index.html
+# Сторінки Astro лежать у папках (/wines/ → /wines/index.html); /wines без слеша Apache сам перенаправить на /wines/
+DirectorySlash On
+ErrorDocument 404 /404.html
+
+# ---------- Переадресації: http → https, www → без www ----------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  RewriteCond %{HTTP_HOST} ^www\.demidi\.wine$ [NC]
+  RewriteRule ^ https://demidi.wine%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ---------- Стиснення ----------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml application/xml
+</IfModule>
+
+# ---------- Кешування ----------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType video/mp4 "access plus 1 month"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Файли з хешем у назві (папка /_astro/) не змінюються — кешуємо назавжди
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # HTML завжди перевіряємо на свіжість, щоб зміни зʼявлялися одразу
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+
+  # ---------- Базові заголовки безпеки ----------
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+</IfModule>
+
+# Службовий файл автоматичного завантаження не віддаємо назовні
+<Files ".ftp-deploy-sync-state.json">
+  Require all denied
+</Files>

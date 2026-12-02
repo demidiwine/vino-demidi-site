@@ -1,0 +1,485 @@
+---
+import { getSection } from '../../lib/content';
+
+const t = await getSection('cart');
+// Підписи для рядків кошика, які малюються в JS (шухляда і сторінка /cart/)
+const labels = {
+  qty: t.qtyLabel,
+  decrease: t.decrease,
+  increase: t.increase,
+  remove: t.remove,
+  removeShort: t.removeShort,
+  added: t.added,
+};
+---
+
+<div class="drawer" data-cart-drawer hidden>
+  <div class="drawer__overlay" data-cart-close></div>
+  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" tabindex="-1" data-cart-panel>
+    <header class="drawer__head">
+      <h2 class="drawer__title" id="cart-drawer-title">{t.drawer.title}</h2>
+      <button class="drawer__close" type="button" data-cart-close aria-label={t.drawer.close}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+      </button>
+    </header>
+
+    <div class="drawer__body">
+      <ul class="cart-lines" data-cart-lines></ul>
+      <div class="drawer__empty" data-cart-empty>
+        <p class="drawer__empty-title">{t.empty.title}</p>
+        <p class="drawer__empty-text">{t.empty.text}</p>
+        <a class="drawer__btn u-fill" href={t.empty.cta.href}>{t.empty.cta.label}</a>
+      </div>
+    </div>
+
+    <footer class="drawer__foot" data-cart-filled>
+      <p class="drawer__subtotal">
+        <span>{t.drawer.subtotal}</span>
+        <strong data-cart-total></strong>
+      </p>
+      <a class="drawer__btn drawer__btn--solid u-fill u-fill--wine" href={t.drawer.checkout.href}>{t.drawer.checkout.label}</a>
+      <button class="drawer__btn u-fill" type="button" data-cart-close>{t.drawer.continue}</button>
+    </footer>
+  </aside>
+</div>
+
+<div class="toast" role="status" aria-live="polite" data-cart-toast data-labels={JSON.stringify(labels)}></div>
+
+<style>
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-drawer);
+  }
+  .drawer[hidden] {
+    display: none;
+  }
+  .drawer__overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--color-scrim);
+    opacity: 0;
+    transition: opacity var(--dur-base) ease;
+  }
+  .drawer__panel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 26rem);
+    background: var(--color-bg);
+    color: var(--color-text);
+    box-shadow: var(--shadow-soft);
+    transform: translateX(100%);
+    transition: transform var(--dur-base) var(--ease-out);
+    outline: none;
+  }
+  .drawer.is-open .drawer__overlay {
+    opacity: 1;
+  }
+  .drawer.is-open .drawer__panel {
+    transform: none;
+  }
+  .drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: var(--border-width) solid var(--color-line);
+  }
+  .drawer__title {
+    font-size: var(--fs-2xl);
+    font-weight: 300;
+  }
+  .drawer__close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+  }
+  .drawer__close:hover {
+    color: var(--color-accent);
+  }
+  .drawer__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-xs) var(--space-md);
+  }
+  .drawer__empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-sm);
+    padding-block: var(--space-lg);
+  }
+  .drawer__empty[hidden],
+  .drawer__foot[hidden] {
+    display: none;
+  }
+  .drawer__empty-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+  }
+  .drawer__empty-text {
+    color: var(--color-text-muted);
+  }
+  .drawer__foot {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-md);
+    padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom));
+    border-top: var(--border-width) solid var(--color-line);
+  }
+  .drawer__subtotal {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: var(--space-2xs);
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+  }
+  .drawer__subtotal strong {
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .drawer__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: var(--space-xs) var(--space-md);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .drawer__foot .drawer__btn {
+    width: 100%;
+  }
+  .drawer__btn--solid {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--space-md) + env(safe-area-inset-bottom));
+    z-index: var(--z-drawer);
+    padding: var(--space-xs) var(--space-md);
+    border-radius: var(--radius-pill);
+    background: var(--color-black);
+    color: var(--color-cream);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    box-shadow: var(--shadow-soft);
+    transform: translate(-50%, 150%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      opacity var(--dur-base) ease;
+  }
+  .toast.is-visible {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+
+  /* Рядки кошика (шухляда + сторінка /cart/) — розмітка з JS, тож стилі глобальні */
+  :global(.cart-line) {
+    display: grid;
+    grid-template-columns: 4rem 1fr auto;
+    gap: var(--space-xs) var(--space-sm);
+    align-items: center;
+    padding-block: var(--space-sm);
+    border-bottom: var(--border-width) solid var(--color-line);
+  }
+  :global(.cart-line__img) {
+    grid-row: span 2;
+    width: 4rem;
+    height: 5rem;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+  :global(.cart-line__name) {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    line-height: 1.2;
+  }
+  :global(.cart-line__name:hover) {
+    color: var(--color-accent);
+  }
+  :global(.cart-line__price) {
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.cart-line__sum) {
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  :global(.cart-line__controls) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    grid-column: 2 / -1;
+  }
+  :global(.cart-line__qty) {
+    display: inline-flex;
+    align-items: center;
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+  }
+  :global(.cart-line__qty button) {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  :global(.cart-line__qty button:hover) {
+    color: var(--color-accent);
+  }
+  :global(.cart-line__qty input) {
+    width: 2.25rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  :global(.cart-line__qty input::-webkit-inner-spin-button),
+  :global(.cart-line__qty input::-webkit-outer-spin-button) {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  :global(.cart-line__remove) {
+    margin-left: auto;
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    min-height: 2.75rem;
+    padding-inline: var(--space-2xs);
+  }
+  :global(.cart-line__remove:hover) {
+    color: var(--color-accent);
+  }
+  :global([data-cart-count]) {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  :global([data-cart-count].is-bump) {
+    transform: scale(1.35);
+  }
+</style>
+
+<script>
+  import {
+    addToCart,
+    setQty,
+    removeFromCart,
+    cartCount,
+    cartTotal,
+    formatUAH,
+    onCartChange,
+    escapeHtml,
+    MAX_QTY,
+    type CartItem,
+  } from '../../lib/cart';
+
+  const drawer = document.querySelector<HTMLElement>('[data-cart-drawer]');
+  const panel = drawer?.querySelector<HTMLElement>('[data-cart-panel]');
+  const toast = document.querySelector<HTMLElement>('[data-cart-toast]');
+  const L = JSON.parse(toast?.dataset.labels || '{}') as Record<string, string>;
+  let lastFocus: HTMLElement | null = null;
+
+  /* ---------- Рядки кошика (спільні для шухляди та /cart/) ---------- */
+  const minus = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  const plus = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  const lineHtml = (i: CartItem, scope: string) => {
+    const name = escapeHtml(i.name);
+    const id = `qty-${scope}-${i.slug}`;
+    return `<li class="cart-line" data-slug="${i.slug}">
+      <img class="cart-line__img" src="${escapeHtml(i.image)}" alt="" width="64" height="80" loading="lazy" />
+      <div><a class="cart-line__name" href="/wines/${i.slug}/">${name}</a><p class="cart-line__price">${formatUAH(i.price)}</p></div>
+      <p class="cart-line__sum">${formatUAH(i.price * i.qty)}</p>
+      <div class="cart-line__controls">
+        <div class="cart-line__qty">
+          <button type="button" data-cart-step="-1" aria-label="${L.decrease}: ${name}">${minus}</button>
+          <label class="visually-hidden" for="${id}">${L.qty}: ${name}</label>
+          <input id="${id}" type="number" inputmode="numeric" min="1" max="${MAX_QTY}" value="${i.qty}" data-cart-qty />
+          <button type="button" data-cart-step="1" aria-label="${L.increase}: ${name}">${plus}</button>
+        </div>
+        <button class="cart-line__remove" type="button" data-cart-remove aria-label="${L.remove}: ${name}">${L.removeShort}</button>
+      </div>
+    </li>`;
+  };
+
+  function renderLists(items: CartItem[]) {
+    document.querySelectorAll<HTMLElement>('[data-cart-lines]').forEach((list) => {
+      const scope = list.dataset.cartScope || 'drawer';
+      // зберігаємо фокус на полі кількості при перерендері
+      const active = document.activeElement as HTMLElement | null;
+      const activeId = active && list.contains(active) ? active.id || null : null;
+      const activeStep = active?.dataset.cartStep;
+      const activeSlug = active?.closest<HTMLElement>('[data-slug]')?.dataset.slug;
+      list.innerHTML = items.map((i) => lineHtml(i, scope)).join('');
+      if (activeId) document.getElementById(activeId)?.focus();
+      else if (activeStep && activeSlug)
+        list.querySelector<HTMLElement>(`[data-slug="${activeSlug}"] [data-cart-step="${activeStep}"]`)?.focus();
+    });
+    const empty = items.length === 0;
+    document.querySelectorAll<HTMLElement>('[data-cart-empty]').forEach((el) => (el.hidden = !empty));
+    document.querySelectorAll<HTMLElement>('[data-cart-filled]').forEach((el) => (el.hidden = empty));
+    document.querySelectorAll<HTMLElement>('[data-cart-total]').forEach((el) => (el.textContent = formatUAH(cartTotal(items))));
+  }
+
+  let prevCount: number | null = null;
+  function renderCount(items: CartItem[]) {
+    const n = cartCount(items);
+    document.querySelectorAll<HTMLElement>('[data-cart-count]').forEach((el) => {
+      el.textContent = String(n);
+      el.hidden = n === 0;
+      if (prevCount !== null && n > prevCount) {
+        el.classList.remove('is-bump');
+        void el.offsetWidth;
+        el.classList.add('is-bump');
+        setTimeout(() => el.classList.remove('is-bump'), 250);
+      }
+    });
+    document.querySelectorAll<HTMLElement>('[data-cart-open]').forEach((btn) => {
+      const base = btn.dataset.label || '';
+      btn.setAttribute('aria-label', n ? `${base}: ${n}` : base);
+    });
+    prevCount = n;
+  }
+
+  onCartChange((items) => {
+    renderLists(items);
+    renderCount(items);
+  });
+
+  /* ---------- Шухляда ---------- */
+  const focusables = () =>
+    Array.from(panel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])') ?? []).filter(
+      (el) => el.offsetParent !== null,
+    );
+
+  function openDrawer() {
+    if (!drawer || !panel) return;
+    lastFocus = document.activeElement as HTMLElement;
+    drawer.hidden = false;
+    document.body.classList.add('is-locked');
+    requestAnimationFrame(() => {
+      drawer.classList.add('is-open');
+      panel.focus();
+    });
+  }
+  function closeDrawer() {
+    if (!drawer || drawer.hidden) return;
+    drawer.classList.remove('is-open');
+    document.body.classList.remove('is-locked');
+    const done = () => (drawer.hidden = true);
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? done() : setTimeout(done, 450);
+    lastFocus?.focus();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!drawer || drawer.hidden) return;
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      closeDrawer();
+    }
+    if (e.key === 'Tab') {
+      const list = focusables();
+      if (!list.length) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  let toastTimer = 0;
+  function showToast(text: string) {
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
+  }
+
+  /* ---------- Делеговані дії по всьому сайту ---------- */
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+
+    const opener = target.closest<HTMLElement>('[data-cart-open]');
+    if (opener) {
+      e.preventDefault();
+      openDrawer();
+      return;
+    }
+    if (target.closest('[data-cart-close]')) {
+      closeDrawer();
+      return;
+    }
+
+    // Степпер кількості на сторінці вина
+    const step = target.closest<HTMLElement>('[data-qty-step]');
+    if (step) {
+      const input = step.closest('[data-qty]')?.querySelector<HTMLInputElement>('[data-qty-input]');
+      if (input) input.value = String(Math.max(1, Math.min(MAX_QTY, (Number(input.value) || 1) + Number(step.dataset.qtyStep))));
+      return;
+    }
+
+    // Додати в кошик
+    const add = target.closest<HTMLElement>('[data-add-to-cart]');
+    if (add) {
+      e.preventDefault();
+      const item = JSON.parse(add.dataset.item || '{}');
+      const qtyInput = add.closest('[data-qty-scope]')?.querySelector<HTMLInputElement>('[data-qty-input]');
+      const qty = qtyInput ? Math.max(1, Math.min(MAX_QTY, Number(qtyInput.value) || 1)) : 1;
+      addToCart(item, qty);
+      if (add.hasAttribute('data-open-drawer')) openDrawer();
+      else showToast(L.added);
+      return;
+    }
+
+    // Рядки кошика
+    const line = target.closest<HTMLElement>('.cart-line');
+    if (!line) return;
+    const slug = line.dataset.slug!;
+    const cartStep = target.closest<HTMLElement>('[data-cart-step]');
+    if (cartStep) {
+      const input = line.querySelector<HTMLInputElement>('[data-cart-qty]');
+      setQty(slug, (Number(input?.value) || 1) + Number(cartStep.dataset.cartStep));
+    } else if (target.closest('[data-cart-remove]')) {
+      removeFromCart(slug);
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.matches('[data-cart-qty]')) {
+      const slug = input.closest<HTMLElement>('.cart-line')?.dataset.slug;
+      if (slug) setQty(slug, Number(input.value));
+    }
+    if (input.matches('[data-qty-input]')) {
+      input.value = String(Math.max(1, Math.min(MAX_QTY, Math.round(Number(input.value)) || 1)));
+    }
+  });
+</script>

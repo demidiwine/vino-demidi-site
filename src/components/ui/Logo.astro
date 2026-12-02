@@ -1,0 +1,43 @@
+---
+import raw from '../../assets/brand/logo.svg?raw';
+
+interface Props {
+  label?: string;
+  class?: string;
+  id?: string;
+  [key: string]: unknown;
+}
+const { label = 'Vino Demidi', class: className, id, ...rest } = Astro.props;
+
+// Вміст SVG без XML-декларації, коментарів та службових id.
+const inner = raw
+  .replace(/<\?xml[^>]*>/, '')
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/^[\s\S]*?<svg[^>]*>/, '')
+  .replace(/<\/svg>\s*$/, '')
+  .replace(/\s(id|data-name)="[^"]*"/g, '');
+---
+
+<svg
+  class:list={['logo', className]}
+  id={id}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 221.1 173.7"
+  role="img"
+  aria-label={label}
+  {...rest}
+>
+  <g class="logo__art" set:html={inner} />
+</svg>
+
+<style>
+  .logo {
+    height: auto;
+    overflow: visible;
+  }
+  .logo :global(path),
+  .logo :global(polygon),
+  .logo :global(rect) {
+    fill: currentColor;
+  }
+</style>

@@ -1,0 +1,264 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import CartIcon from './CartIcon.astro';
+import AwardBadge from './AwardBadge.astro';
+import { formatPrice, getSection } from '../../lib/content';
+
+interface Props {
+  wine: CollectionEntry<'wines'>;
+  colorLabel: string;
+  currency: string;
+  detailsLabel: string;
+  eager?: boolean;
+}
+const { wine, colorLabel, currency, detailsLabel, eager = false } = Astro.props;
+const w = wine.data;
+const cart = await getSection('cart');
+const available = w.price > 0;
+const thumb = await getImage({ src: w.image, width: 160, format: 'webp' });
+const item = JSON.stringify({ slug: wine.id, name: w.name, price: w.price, image: thumb.src });
+const href = `/wines/${wine.id}/`;
+---
+
+<article class="card" data-color={w.color} data-card data-reveal-item>
+  <a class="card__link" href={href}>
+    <div class="card__stage">
+      <span class="card__glow" aria-hidden="true"></span>
+      {
+        w.awards.length > 0 && (
+          <span class="card__labels">
+            {w.awards.map((a) => <AwardBadge label={a} />)}
+          </span>
+        )
+      }
+      <span class="card__tilt" data-bottle>
+        <Image
+          class="card__bottle"
+          src={w.image}
+          alt={w.imageAlt}
+          widths={[180, 300, 380]}
+          sizes="(min-width: 1280px) 16vw, (min-width: 768px) 25vw, 45vw"
+          loading={eager ? 'eager' : 'lazy'}
+        />
+      </span>
+    </div>
+    <div class="card__body">
+      <p class="card__meta">
+        <span>{colorLabel}</span>
+        {w.vintage && <span>{w.vintage}</span>}
+        <span>{w.volume}</span>
+      </p>
+      <h3 class="card__title">{w.name}</h3>
+      <p class="card__tagline">{w.tagline}</p>
+    </div>
+  </a>
+  <div class="card__foot">
+    <p class="card__price">{formatPrice(w.price)} <span>{currency}</span></p>
+    <div class="card__actions">
+      {
+        available ? (
+          <button
+            class="card__cart u-fill u-fill--wine"
+            type="button"
+            data-add-to-cart
+            data-item={item}
+            aria-label={`${cart.addToCart}: ${w.name}`}
+            title={cart.addToCart}
+          >
+            <CartIcon size={18} />
+          </button>
+        ) : (
+          <button class="card__cart" type="button" disabled aria-label={`${cart.unavailable}: ${w.name}`} title={cart.unavailable}>
+            <CartIcon size={18} />
+          </button>
+        )
+      }
+      <a class="card__more u-fill" href={href} aria-label={`${detailsLabel}: ${w.name}`}>{detailsLabel}</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-line);
+    overflow: hidden;
+    transition:
+      border-color var(--dur-base) var(--ease-out),
+      background-color var(--dur-base) var(--ease-out);
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .card__link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .card__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    padding: var(--space-md) var(--space-sm) 0;
+    overflow: hidden;
+  }
+  .card__glow {
+    position: absolute;
+    inset: auto 10% 6% 10%;
+    height: 55%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--color-glow), transparent);
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .card__stage {
+    perspective: 800px;
+  }
+  .card__tilt {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    height: 100%;
+    width: 100%;
+    transform-style: preserve-3d;
+  }
+  .card__bottle {
+    position: relative;
+    width: auto;
+    height: 100%;
+    max-height: 22rem;
+    object-fit: contain;
+    filter: drop-shadow(var(--shadow-bottle));
+    transform-origin: 50% 90%;
+    transition: transform var(--dur-slow) var(--ease-out);
+    will-change: transform;
+  }
+  .card__labels {
+    position: absolute;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    right: var(--space-sm);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3xs);
+    pointer-events: none;
+  }
+  .card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    padding: var(--space-sm) var(--space-sm) 0;
+  }
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .card__meta span + span::before {
+    content: '·';
+    margin-right: var(--space-2xs);
+    color: var(--color-accent);
+  }
+  .card__title {
+    font-size: var(--fs-xl);
+    line-height: var(--lh-snug);
+  }
+  .card__tagline {
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+  .card__foot {
+    display: grid;
+    gap: var(--space-xs);
+    margin: var(--space-sm) var(--space-sm) var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: var(--border-width) solid var(--color-line);
+  }
+  .card__actions {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+  .card__cart {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: var(--border-width) solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .card__cart[disabled] {
+    background: transparent;
+    border-color: var(--color-line);
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+  }
+  .card__price {
+    white-space: nowrap;
+    font-family: var(--font-body);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .card__price span {
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+  .card__more {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-inline: var(--space-2xs);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 768px) {
+    .card__body {
+      padding: var(--space-md) var(--space-md) 0;
+    }
+    .card__foot {
+      margin: var(--space-sm) var(--space-md) var(--space-md);
+    }
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      border-color: var(--color-accent);
+      background: var(--color-surface-strong);
+    }
+    .card:hover .card__bottle {
+      transform: translateY(-4%) rotate(-3deg) scale(1.04);
+    }
+    .card:hover .card__glow {
+      transform: scale(1.25);
+    }
+  }
+</style>

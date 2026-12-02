@@ -1,0 +1,104 @@
+---
+import { getSection } from '../../lib/content';
+
+const t = await getSection('marquee');
+const row = [...t.words, ...t.words];
+---
+
+<section class="marquee" data-reveal aria-label={t.words.join(', ')}>
+  <div class="marquee__track" data-marquee aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <div class="marquee__group">
+          {row.map((word) => (
+            <span class="marquee__item">
+              <span class="marquee__word">{word}</span>
+              <svg class="marquee__dot" viewBox="0 0 10 10">
+                <path d="M5 0 6.2 3.8 10 5 6.2 6.2 5 10 3.8 6.2 0 5 3.8 3.8Z" fill="currentColor" />
+              </svg>
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .marquee {
+    padding-block: var(--space-md);
+    border-block: var(--border-width) solid var(--color-line);
+    background: var(--color-bg);
+    overflow: hidden;
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 48s linear infinite;
+  }
+  .marquee__group {
+    display: flex;
+  }
+  .marquee__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding-right: var(--space-md);
+  }
+  .marquee__word {
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .marquee__item:nth-child(even) .marquee__word {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .marquee__dot {
+    width: 0.8rem;
+    color: var(--color-accent);
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (hover: hover) {
+    .marquee:hover .marquee__track {
+      animation-play-state: paused;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, onReady, prefersReducedMotion } from '../../scripts/gsap';
+
+  // Прискорення стрічки залежно від швидкості скролу
+  onReady(() => {
+    if (prefersReducedMotion()) return;
+    const track = document.querySelector<HTMLElement>('[data-marquee]');
+    if (!track) return;
+    const anim = track.getAnimations()[0];
+    if (!anim) return;
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: track,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          const v = Math.min(Math.abs(self.getVelocity()) / 400, 5);
+          anim.playbackRate = 1 + v;
+          gsap.to(anim, { playbackRate: 1, duration: 1.2, overwrite: true });
+        },
+      },
+    });
+  });
+</script>

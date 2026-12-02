@@ -1,0 +1,216 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('atmosphere');
+const items = await Promise.all(
+  t.items.map(async (item) => ({
+    ...item,
+    poster: item.video ? (await getImage({ src: item.image, width: 540, format: 'webp' })).src : undefined,
+  })),
+);
+---
+
+<section class="atmo" id="atmosphere">
+  <div class="container atmo__head">
+    <div class="atmo__intro">
+      <p class="eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="section-title atmo__title" data-reveal>{t.title}</h2>
+    </div>
+    <div class="atmo__side">
+      <p class="atmo__lead" data-reveal>{t.lead}</p>
+      <div data-reveal><Button href={t.cta.href} variant="ghost">{t.cta.label}</Button></div>
+    </div>
+  </div>
+
+  <div class="atmo__rail" data-rail tabindex="0" aria-label={t.title}>
+    <ul class="atmo__list" data-reveal-stagger>
+      {
+        items.map((item) => (
+          <li class:list={['atmo__item', { 'atmo__item--video': item.video }]} data-atmo-item>
+            <figure class="atmo__figure">
+              {item.video ? (
+                <video
+                  class="atmo__media"
+                  src={item.video}
+                  poster={item.poster}
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  aria-label={item.alt}
+                  data-atmo-video
+                />
+              ) : (
+                <Image class="atmo__media" src={item.image} alt={item.alt} widths={[360, 540, 720]} sizes="(min-width: 1024px) 24vw, 70vw" />
+              )}
+              <figcaption class="atmo__caption">{item.caption}</figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <p class="container atmo__hint" aria-hidden="true" data-reveal>{t.dragHint} ⟶</p>
+</section>
+
+<style>
+  .atmo {
+    padding-block: var(--space-2xl);
+    background: var(--color-bg-alt);
+    overflow: hidden;
+  }
+  .atmo__head {
+    display: grid;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+  }
+  .atmo__intro {
+    display: grid;
+    gap: var(--space-sm);
+  }
+  .atmo__side {
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+  }
+  .atmo__lead {
+    max-width: 28rem;
+    font-size: var(--fs-lg);
+    color: var(--color-text-muted);
+  }
+
+  .atmo__rail {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: grab;
+    overscroll-behavior-x: contain;
+  }
+  .atmo__rail::-webkit-scrollbar {
+    display: none;
+  }
+  .atmo__rail.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  .atmo__list {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    width: max-content;
+    padding-inline: max(var(--gutter), (100vw - var(--container)) / 2);
+  }
+  .atmo__item {
+    width: min(72vw, 22rem);
+    scroll-snap-align: center;
+  }
+  .atmo__item:nth-child(even) {
+    margin-top: var(--space-xl);
+  }
+  .atmo__figure {
+    margin: 0;
+  }
+  .atmo__figure :global(.atmo__media),
+  .atmo__media {
+    width: 100%;
+    aspect-ratio: 9 / 14;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-strong);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .atmo__caption {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-top: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-style: italic;
+  }
+  .atmo__item--video .atmo__caption::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.3;
+    }
+  }
+  .atmo__hint {
+    margin-top: var(--space-md);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 768px) {
+    .atmo__head {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+    }
+    .atmo__item {
+      width: clamp(16rem, 24vw, 22rem);
+    }
+  }
+</style>
+
+<script>
+  import { prefersReducedMotion } from '../../scripts/gsap';
+
+  const rail = document.querySelector<HTMLElement>('[data-rail]');
+
+  // Перетягування мишею (на тачскрінах — нативний свайп)
+  if (rail) {
+    let down = false;
+    let startX = 0;
+    let startScroll = 0;
+    let moved = false;
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      down = true;
+      moved = false;
+      startX = e.clientX;
+      startScroll = rail.scrollLeft;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) {
+        moved = true;
+        rail.classList.add('is-dragging');
+      }
+      rail.scrollLeft = startScroll - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      rail.classList.remove('is-dragging');
+    });
+    rail.addEventListener('click', (e) => moved && e.preventDefault(), true);
+  }
+
+  // Відео грають лише тоді, коли їх видно
+  const videos = document.querySelectorAll<HTMLVideoElement>('[data-atmo-video]');
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((entry) => {
+        const v = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting && !prefersReducedMotion()) {
+          v.preload = 'auto';
+          v.play().catch(() => {});
+        } else v.pause();
+      }),
+    { threshold: 0.35 },
+  );
+  videos.forEach((v) => io.observe(v));
+
+</script>

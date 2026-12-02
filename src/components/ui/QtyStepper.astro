@@ -1,0 +1,64 @@
+---
+import { MAX_QTY } from '../../lib/cart';
+
+interface Props {
+  id: string;
+  label: string;
+  decrease: string;
+  increase: string;
+  value?: number;
+}
+const { id, label, decrease, increase, value = 1 } = Astro.props;
+---
+
+<div class="qty" data-qty>
+  <label class="visually-hidden" for={id}>{label}</label>
+  <button class="qty__btn" type="button" data-qty-step="-1" aria-label={decrease} aria-controls={id}>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+  </button>
+  <input class="qty__input" id={id} type="number" inputmode="numeric" min="1" max={MAX_QTY} step="1" value={value} data-qty-input />
+  <button class="qty__btn" type="button" data-qty-step="1" aria-label={increase} aria-controls={id}>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+  </button>
+</div>
+
+<style>
+  .qty {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
+  }
+  .qty__btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: var(--color-text);
+    transition: color var(--dur-fast);
+  }
+  .qty__btn:hover {
+    color: var(--color-accent);
+  }
+  .qty__input {
+    width: 2.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .qty__input::-webkit-outer-spin-button,
+  .qty__input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+import { HONEYPOT } from '../../lib/forms';
+---
+
+<!-- Пастка для спам-ботів: поле приховане від людей і скрінрідерів; якщо його заповнено — заявку відкидаємо -->
+<div class="hp" aria-hidden="true">
+  <label>Website <input type="text" name={HONEYPOT} tabindex="-1" autocomplete="off" /></label>
+</div>
+
+<style>
+  .hp {
+    position: absolute !important;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>

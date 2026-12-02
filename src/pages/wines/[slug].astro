@@ -1,0 +1,20 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import WineDetail from '../../components/sections/WineDetail.astro';
+import RelatedWines from '../../components/sections/RelatedWines.astro';
+import { getWines } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const wines = await getWines();
+  return wines.map((wine) => ({ params: { slug: wine.id }, props: { wine } }));
+}
+
+const { wine } = Astro.props;
+const og = await getImage({ src: wine.data.image, width: 380, format: 'png' });
+---
+
+<Base title={`${wine.data.name} — Vino Demidi`} description={`${wine.data.tagline}. ${wine.data.fullName}.`} image={og.src}>
+  <WineDetail wine={wine} />
+  <RelatedWines current={wine.id} color={wine.data.color} />
+</Base>

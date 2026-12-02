@@ -1,0 +1,540 @@
+---
+import { getSection, inlineLinks } from '../../lib/content';
+import Honeypot from '../ui/Honeypot.astro';
+
+const t = await getSection('cart');
+const site = await getSection('site');
+const c = t.checkout;
+---
+
+<section class="cartpage" aria-labelledby="cart-title">
+  <div class="container">
+    <header class="cartpage__head">
+      <p class="eyebrow">{t.page.eyebrow}</p>
+      <h1 class="section-title" id="cart-title">{t.page.heading}</h1>
+    </header>
+
+    <noscript><p class="cartpage__noscript">{t.noscript} <a href={site.phoneHref}>{site.phone}</a></p></noscript>
+
+    <!-- Порожній кошик -->
+    <div class="cartpage__empty" data-cart-empty hidden>
+      <p class="cartpage__empty-title">{t.empty.title}</p>
+      <p>{t.empty.text}</p>
+      <a class="cartpage__btn u-fill u-fill--wine cartpage__btn--solid" href={t.empty.cta.href}>{t.empty.cta.label}</a>
+    </div>
+
+    <!-- Подяка після замовлення -->
+    <div class="cartpage__done" data-order-done hidden tabindex="-1">
+      <p class="cartpage__done-title">{t.success.title}</p>
+      <p data-done-text data-text={t.success.text} data-mailto={t.success.mailtoText}></p>
+      <h2 class="cartpage__h2">{t.success.summaryTitle}</h2>
+      <ul class="cartpage__done-list" data-done-list></ul>
+      <a class="cartpage__btn u-fill u-fill--wine cartpage__btn--solid" href={t.success.cta.href}>{t.success.cta.label}</a>
+    </div>
+
+    <div class="cartpage__grid" data-cart-filled data-cart-main hidden>
+      <div class="cartpage__main">
+        <section aria-labelledby="cart-items-title">
+          <h2 class="cartpage__h2" id="cart-items-title">{t.itemsTitle}</h2>
+          <ul class="cart-lines" data-cart-lines data-cart-scope="page"></ul>
+        </section>
+
+        <form
+          class="checkout"
+          data-checkout
+          novalidate
+          aria-labelledby="checkout-title"
+          data-msg-sending={c.sending}
+          data-msg-invalid={c.invalid}
+          data-msg-error={c.error}
+          data-subject={c.mailSubject}
+          data-labels={JSON.stringify({
+            order: c.orderLabel,
+            firstName: c.firstName,
+            lastName: c.lastName,
+            phone: c.phone,
+            email: c.email,
+            delivery: c.delivery,
+            city: c.city,
+            branch: c.branch,
+            address: c.address,
+            comment: c.comment,
+            total: t.summary.total,
+            subtotal: t.summary.subtotal,
+          })}
+        >
+          <h2 class="cartpage__h2" id="checkout-title">{c.title}</h2>
+          <Honeypot />
+          <div class="checkout__grid">
+            <div class="cfield">
+              <label for="co-first">{c.firstName} <span aria-hidden="true">*</span></label>
+              <input id="co-first" name="firstName" type="text" autocomplete="given-name" required />
+            </div>
+            <div class="cfield">
+              <label for="co-last">{c.lastName} <span aria-hidden="true">*</span></label>
+              <input id="co-last" name="lastName" type="text" autocomplete="family-name" required />
+            </div>
+            <div class="cfield">
+              <label for="co-phone">{c.phone} <span aria-hidden="true">*</span></label>
+              <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[+0-9()\s\-]{7,20}" required placeholder="+38 0__ ___ __ __" />
+            </div>
+            <div class="cfield">
+              <label for="co-email">{c.email}</label>
+              <input id="co-email" name="email" type="email" autocomplete="email" />
+            </div>
+
+            <fieldset class="cfield cfield--wide delivery">
+              <legend>{c.delivery} <span aria-hidden="true">*</span></legend>
+              {
+                c.deliveryOptions.map((o, i) => (
+                  <label class="delivery__opt">
+                    <input type="radio" name="delivery" value={o.value} checked={i === 0} required data-delivery />
+                    <span>{o.label}</span>
+                  </label>
+                ))
+              }
+            </fieldset>
+
+            <div class="cfield" data-for="np-branch np-courier">
+              <label for="co-city">{c.city} <span aria-hidden="true">*</span></label>
+              <input id="co-city" name="city" type="text" autocomplete="address-level2" required />
+            </div>
+            <div class="cfield" data-for="np-branch">
+              <label for="co-branch">{c.branch} <span aria-hidden="true">*</span></label>
+              <input id="co-branch" name="branch" type="text" required placeholder={c.branchPlaceholder} />
+            </div>
+            <div class="cfield" data-for="np-courier" hidden>
+              <label for="co-address">{c.address} <span aria-hidden="true">*</span></label>
+              <input id="co-address" name="address" type="text" autocomplete="street-address" required disabled placeholder={c.addressPlaceholder} />
+            </div>
+            <p class="cfield cfield--wide checkout__pickup" data-for="pickup" hidden>{c.pickupNote}</p>
+
+            <div class="cfield cfield--wide">
+              <label for="co-comment">{c.comment}</label>
+              <textarea id="co-comment" name="comment" rows="3"></textarea>
+            </div>
+
+            <label class="cconsent cfield--wide">
+              <input type="checkbox" name="consent" required />
+              <span set:html={inlineLinks(c.consent)} />
+            </label>
+          </div>
+
+          <p class="checkout__note">{c.note}</p>
+          <div class="checkout__actions">
+            <button class="cartpage__btn cartpage__btn--solid u-fill u-fill--wine" type="submit">{c.submit}</button>
+            <p class="checkout__status" role="status" aria-live="polite" data-status></p>
+          </div>
+        </form>
+      </div>
+
+      <aside class="summary" aria-labelledby="summary-title">
+        <h2 class="cartpage__h2" id="summary-title">{t.summary.title}</h2>
+        <dl class="summary__list">
+          <div><dt>{t.summary.subtotal}</dt><dd data-cart-total></dd></div>
+          <div><dt>{t.summary.delivery}</dt><dd>{t.summary.deliveryValue}</dd></div>
+          <div class="summary__total"><dt>{t.summary.total}</dt><dd data-cart-total></dd></div>
+        </dl>
+        <p class="summary__note">{c.note}</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cartpage {
+    padding-block: calc(var(--header-h) + var(--space-xl)) var(--space-2xl);
+    background: var(--color-bg);
+  }
+  .cartpage__head {
+    display: grid;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+  }
+  .cartpage__noscript {
+    padding: var(--space-md);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-md);
+  }
+  .cartpage__empty,
+  .cartpage__done {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-sm);
+    max-width: 36rem;
+    outline: none;
+  }
+  .cartpage[data-ordered] .cartpage__empty,
+  .cartpage[data-ordered] .cartpage__grid,
+  .cartpage__empty[hidden],
+  .cartpage__done[hidden],
+  .cartpage__grid[hidden] {
+    display: none;
+  }
+  .cartpage__empty-title,
+  .cartpage__done-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    font-weight: 300;
+  }
+  .cartpage__done-list {
+    display: grid;
+    gap: var(--space-2xs);
+    width: 100%;
+    padding: var(--space-sm) 0;
+    border-block: var(--border-width) solid var(--color-line);
+    font-variant-numeric: tabular-nums;
+  }
+  .cartpage__done-list :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+  .cartpage__done-list :global(.is-total) {
+    font-weight: 700;
+  }
+  .cartpage__h2 {
+    margin-bottom: var(--space-sm);
+    font-size: var(--fs-xl);
+    font-weight: 400;
+  }
+  .cartpage__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .cartpage__main {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .cartpage__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: var(--space-xs) var(--space-lg);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .cartpage__btn--solid {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .cartpage__btn[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .checkout__grid {
+    display: grid;
+    gap: var(--space-md);
+  }
+  .cfield {
+    display: grid;
+    gap: var(--space-2xs);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .cfield[hidden] {
+    display: none;
+  }
+  .cfield label,
+  .cfield legend {
+    padding: 0;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .cfield span[aria-hidden] {
+    color: var(--color-accent);
+  }
+  .cfield input,
+  .cfield textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--space-xs) 0;
+    border: 0;
+    border-bottom: var(--border-width) solid var(--color-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--fs-lg);
+  }
+  .cfield textarea {
+    resize: vertical;
+  }
+  .cfield input:focus,
+  .cfield textarea:focus {
+    outline: none;
+    border-bottom-color: var(--color-accent);
+    box-shadow: 0 1px 0 0 var(--color-accent);
+  }
+  .cfield [aria-invalid='true'] {
+    border-bottom-color: var(--color-bordeaux);
+    box-shadow: 0 1px 0 0 var(--color-bordeaux);
+  }
+  .delivery {
+    gap: var(--space-xs);
+  }
+  .delivery legend {
+    margin-bottom: var(--space-2xs);
+  }
+  .delivery__opt {
+    display: flex !important;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 3rem;
+    padding: var(--space-2xs) var(--space-sm);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-base) !important;
+    font-weight: 500 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    color: var(--color-text) !important;
+    cursor: pointer;
+  }
+  .delivery__opt:has(input:checked) {
+    border-color: var(--color-accent);
+    background: var(--color-surface);
+  }
+  .delivery__opt input,
+  .cconsent input {
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    min-height: 0;
+    accent-color: var(--color-accent);
+  }
+  .checkout__pickup {
+    padding: var(--space-sm);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-size: var(--fs-sm);
+  }
+  .cconsent {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+  .cconsent input {
+    margin-top: 0.15rem;
+  }
+  .cconsent :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .checkout__note {
+    margin-block: var(--space-md);
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+  }
+  .checkout__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-md);
+  }
+  .checkout__status {
+    font-size: var(--fs-sm);
+  }
+  .checkout__status[data-state='error'] {
+    color: var(--color-bordeaux);
+    font-weight: 600;
+  }
+
+  .summary {
+    align-self: start;
+    padding: var(--space-md);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .summary__list {
+    display: grid;
+    gap: var(--space-xs);
+    margin: 0;
+  }
+  .summary__list div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    font-size: var(--fs-sm);
+  }
+  .summary__list dt {
+    color: var(--color-text-muted);
+  }
+  .summary__list dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .summary__total {
+    padding-top: var(--space-xs);
+    border-top: var(--border-width) solid var(--color-line);
+  }
+  .summary__total dt,
+  .summary__total dd {
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--color-text) !important;
+  }
+  .summary__note {
+    margin-top: var(--space-sm);
+    font-size: var(--fs-xs);
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 768px) {
+    .checkout__grid {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-lg);
+    }
+    .cfield--wide {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1024px) {
+    .cartpage__grid {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: var(--space-2xl);
+    }
+    .summary {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-md));
+    }
+  }
+</style>
+
+<script>
+  import { getCart, clearCart, cartTotal, formatUAH, escapeHtml, type CartItem } from '../../lib/cart';
+  import { ORDER_ENDPOINT, ORDER_EMAIL, postForm, openMailto, isBot, HONEYPOT, showThanks } from '../../lib/forms';
+
+  const form = document.querySelector<HTMLFormElement>('[data-checkout]');
+  const done = document.querySelector<HTMLElement>('[data-order-done]');
+  const status = form?.querySelector<HTMLElement>('[data-status]');
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+
+  /* Поля залежно від способу доставки */
+  const syncDelivery = () => {
+    const value = form?.querySelector<HTMLInputElement>('[data-delivery]:checked')?.value ?? '';
+    form?.querySelectorAll<HTMLElement>('[data-for]').forEach((el) => {
+      const on = el.dataset.for!.split(' ').includes(value);
+      el.hidden = !on;
+      el.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.disabled = !on));
+    });
+  };
+  form?.addEventListener('change', (e) => {
+    if ((e.target as HTMLElement).matches('[data-delivery]')) syncDelivery();
+  });
+  syncDelivery();
+
+  const say = (text: string, state: 'error' | '') => {
+    if (!status) return;
+    status.textContent = text;
+    status.dataset.state = state;
+  };
+
+  function orderText(items: CartItem[], data: Record<string, string>, deliveryLabel: string, L: Record<string, string>) {
+    const lines = items.map((i, n) => `${n + 1}. ${i.name} × ${i.qty} — ${formatUAH(i.price * i.qty)}`);
+    const rows: [string, string | undefined][] = [
+      [L.firstName, data.firstName],
+      [L.lastName, data.lastName],
+      [L.phone, data.phone],
+      [L.email, data.email],
+      [L.delivery, deliveryLabel],
+      [L.city, data.city],
+      [L.branch, data.branch],
+      [L.address, data.address],
+      [L.comment, data.comment],
+    ];
+    return [
+      `${L.order}:`,
+      ...lines,
+      '',
+      `${L.total}: ${formatUAH(cartTotal(items))}`,
+      '',
+      ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
+    ].join('\n');
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = form.dataset;
+    const L = JSON.parse(d.labels || '{}') as Record<string, string>;
+    const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([disabled]), textarea'));
+    fields.forEach((el) => el.type !== 'radio' && el.setAttribute('aria-invalid', String(!el.checkValidity())));
+    if (!form.checkValidity()) {
+      say(d.msgInvalid!, 'error');
+      fields.find((el) => !el.checkValidity())?.focus();
+      return;
+    }
+
+    const items = getCart();
+    if (!items.length || isBot(form)) return;
+    const data = Object.fromEntries(Array.from(new FormData(form).entries()).map(([k, v]) => [k, String(v).trim()]));
+    delete data[HONEYPOT];
+    const checked = form.querySelector<HTMLInputElement>('[data-delivery]:checked');
+    const deliveryLabel = checked?.closest('label')?.textContent?.trim() ?? '';
+    const total = cartTotal(items);
+
+    let viaMail = false;
+    let orderId: string | null = null;
+    if (ORDER_ENDPOINT) {
+      if (submit) submit.disabled = true;
+      say(d.msgSending!, '');
+      try {
+        const res = await postForm(ORDER_ENDPOINT, 'order', {
+          subject: d.subject,
+          customer: { ...data, deliveryLabel },
+          items: items.map(({ slug, name, price, qty }) => ({ slug, name, price, qty, sum: price * qty })),
+          total,
+          text: orderText(items, data, deliveryLabel, L),
+        });
+        orderId = res?.id ?? null;
+      } catch (err) {
+        console.error(err);
+        say(d.msgError!, 'error');
+        if (submit) submit.disabled = false;
+        return;
+      }
+    } else {
+      viaMail = true;
+      const body = orderText(items, data, deliveryLabel, L);
+      openMailto(ORDER_EMAIL, `${d.subject} — ${data.firstName} ${data.lastName}`, body);
+    }
+
+    // Подяка з підсумком
+    const list = done?.querySelector('[data-done-list]');
+    if (list) {
+      list.innerHTML =
+        items.map((i) => `<li><span>${escapeHtml(i.name)} × ${i.qty}</span><span>${formatUAH(i.price * i.qty)}</span></li>`).join('') +
+        `<li class="is-total"><span>${escapeHtml(L.total)}</span><span>${formatUAH(total)}</span></li>`;
+    }
+    const text = done?.querySelector<HTMLElement>('[data-done-text]');
+    if (text) text.textContent = viaMail ? text.dataset.mailto! : text.dataset.text!;
+    // Після оформлення кошик порожній, але показуємо подяку, а не «Кошик порожній» (див. CSS [data-ordered])
+    document.querySelector('.cartpage')?.setAttribute('data-ordered', '');
+    form.reset();
+    clearCart();
+    if (done) {
+      done.hidden = false;
+      done.focus();
+      done.scrollIntoView({ block: 'start' });
+    }
+    if (!viaMail) showThanks('order', orderId);
+  });
+</script>

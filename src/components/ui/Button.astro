@@ -1,0 +1,63 @@
+---
+interface Props {
+  href: string;
+  variant?: 'solid' | 'ghost' | 'light';
+  class?: string;
+  external?: boolean;
+}
+const { href, variant = 'solid', class: className, external = false } = Astro.props;
+const ext = external || /^https?:/.test(href);
+---
+
+<a
+  href={href}
+  class:list={['btn', 'u-fill', `btn--${variant}`, { 'u-fill--wine': variant === 'solid' }, className]}
+  {...ext ? { target: '_blank', rel: 'noopener' } : {}}
+  data-magnetic
+>
+  <span class="btn__label"><slot /></span>
+  <span class="btn__icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+  </span>
+</a>
+
+<style>
+  /* Заливка при наведенні — глобальний клас .u-fill (global.css): Soft Gold, зліва направо */
+  .btn {
+    --btn-bg: var(--color-accent);
+    --btn-fg: var(--color-on-accent);
+    --btn-border: var(--color-accent);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 3rem;
+    padding: var(--space-xs) var(--space-md);
+    border: var(--border-width) solid var(--btn-border);
+    border-radius: var(--radius-pill);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .btn--ghost {
+    --btn-bg: transparent;
+    --btn-fg: var(--color-text);
+    --btn-border: var(--color-line);
+  }
+  .btn--light {
+    --btn-bg: transparent;
+    --btn-fg: var(--color-cream);
+    --btn-border: var(--color-cream-45);
+  }
+  .btn__icon {
+    display: grid;
+    place-items: center;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .btn:hover .btn__icon {
+      transform: translateX(4px);
+    }
+  }
+</style>

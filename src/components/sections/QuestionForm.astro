@@ -1,0 +1,281 @@
+---
+import { getSection, inlineLinks } from '../../lib/content';
+import Honeypot from '../ui/Honeypot.astro';
+
+const t = await getSection('questionForm');
+const site = await getSection('site');
+const f = t.fields;
+---
+
+<section class="ask" id="ask" aria-labelledby="ask-title">
+  <div class="container ask__grid">
+    <header class="ask__head">
+      <p class="eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="section-title ask__title" id="ask-title" data-reveal>{t.title}</h2>
+      <p class="ask__lead" data-reveal>{t.lead}</p>
+    </header>
+
+    <form
+      class="ask__form"
+      data-reveal
+      data-ask-form
+      data-email={site.email}
+      data-subject={t.mailSubject}
+      data-labels={JSON.stringify({ name: f.name.label, phone: f.phone.label, email: f.email.label, message: f.message.label })}
+      data-msg-sending={t.sending}
+      data-msg-success={t.success}
+      data-msg-mailto={t.mailtoSuccess}
+      data-msg-error={t.error}
+      data-msg-invalid={t.invalid}
+      action={`mailto:${site.email}`}
+      method="post"
+      enctype="text/plain"
+      novalidate
+    >
+      <Honeypot />
+      <div class="field">
+        <label class="field__label" for="ask-name">{f.name.label} <span aria-hidden="true">*</span></label>
+        <input class="field__input" id="ask-name" name="name" type="text" autocomplete="name" required placeholder={f.name.placeholder} />
+      </div>
+      <div class="field">
+        <label class="field__label" for="ask-phone">{f.phone.label} <span aria-hidden="true">*</span></label>
+        <input
+          class="field__input"
+          id="ask-phone"
+          name="phone"
+          type="tel"
+          autocomplete="tel"
+          inputmode="tel"
+          pattern="[+0-9()\s\-]{7,20}"
+          required
+          placeholder={f.phone.placeholder}
+        />
+      </div>
+      <div class="field field--wide">
+        <label class="field__label" for="ask-email">{f.email.label}</label>
+        <input class="field__input" id="ask-email" name="email" type="email" autocomplete="email" placeholder={f.email.placeholder} />
+      </div>
+      <div class="field field--wide">
+        <label class="field__label" for="ask-message">{f.message.label} <span aria-hidden="true">*</span></label>
+        <textarea class="field__input field__input--area" id="ask-message" name="message" rows="5" required placeholder={f.message.placeholder}></textarea>
+      </div>
+      <label class="consent field--wide">
+        <input class="consent__box" type="checkbox" name="consent" required />
+        <span set:html={inlineLinks(t.consent)} />
+      </label>
+      <div class="ask__actions field--wide">
+        <button class="ask__submit u-fill u-fill--wine" type="submit">{t.submit}</button>
+        <p class="ask__status" role="status" aria-live="polite" data-status></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .ask {
+    padding-block: var(--space-2xl);
+    background: var(--color-bg);
+    border-top: var(--border-width) solid var(--color-line);
+  }
+  .ask__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .ask__head {
+    display: grid;
+    align-content: start;
+    gap: var(--space-md);
+  }
+  .ask__title {
+    max-width: 22ch;
+  }
+  .ask__lead {
+    max-width: 30rem;
+    font-size: var(--fs-lg);
+    color: var(--color-text-muted);
+  }
+  .ask__form {
+    display: grid;
+    gap: var(--space-md);
+  }
+  .field {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .field__label {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .field__label span {
+    color: var(--color-accent);
+  }
+  .field__input {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--space-xs) 0;
+    border: 0;
+    border-bottom: var(--border-width) solid var(--color-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--fs-lg);
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+  .field__input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.6;
+  }
+  .field__input:focus {
+    outline: none;
+    border-bottom-color: var(--color-accent);
+  }
+  .field__input:focus-visible {
+    outline: none;
+    box-shadow: 0 2px 0 0 var(--color-accent);
+  }
+  .field__input--area {
+    min-height: 8rem;
+    resize: vertical;
+  }
+  .field__input[aria-invalid='true'] {
+    border-bottom-color: var(--color-bordeaux);
+    box-shadow: 0 2px 0 0 var(--color-bordeaux);
+  }
+  .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+  .consent :global(a),
+  .consent a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .consent__box {
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.15rem;
+    accent-color: var(--color-accent);
+  }
+  .ask__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-md);
+  }
+  .ask__submit {
+    min-height: 3rem;
+    padding: var(--space-xs) var(--space-lg);
+    border: var(--border-width) solid var(--color-accent);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .ask__submit[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .ask__status {
+    font-size: var(--fs-sm);
+  }
+  .ask__status[data-state='success'] {
+    color: var(--color-text);
+  }
+  .ask__status[data-state='error'] {
+    color: var(--color-bordeaux);
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .ask__form {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-lg);
+    }
+    .field--wide {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1024px) {
+    .ask__grid {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--space-2xl);
+    }
+  }
+</style>
+
+<script>
+  import { FORM_ENDPOINT, postForm, openMailto, isBot, HONEYPOT, showThanks } from '../../lib/forms';
+
+  const form = document.querySelector<HTMLFormElement>('[data-ask-form]');
+  const status = form?.querySelector<HTMLElement>('[data-status]');
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+  const say = (text: string, state: 'success' | 'error' | '') => {
+    if (!status) return;
+    status.textContent = text;
+    status.dataset.state = state;
+  };
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = form.dataset;
+    const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'));
+    fields.forEach((el) => el.setAttribute('aria-invalid', String(!el.checkValidity())));
+    if (!form.checkValidity()) {
+      say(d.msgInvalid!, 'error');
+      fields.find((el) => !el.checkValidity())?.focus();
+      return;
+    }
+
+    // Бот заповнив поле-пастку — удаємо успіх, нічого не надсилаємо
+    if (isBot(form)) {
+      form.reset();
+      say(d.msgSuccess!, 'success');
+      return;
+    }
+
+    const data = Object.fromEntries(
+      Array.from(new FormData(form).entries()).map(([k, v]) => [k, String(v)]),
+    ) as Record<string, string>;
+    delete data[HONEYPOT];
+
+    if (!FORM_ENDPOINT) {
+      // Немає обробника — відкриваємо лист у поштовому клієнті
+      const labels = JSON.parse(d.labels || '{}') as Record<string, string>;
+      const body = ['name', 'phone', 'email', 'message']
+        .filter((k) => data[k])
+        .map((k) => `${labels[k] ?? k}: ${data[k]}`)
+        .join('\n');
+      openMailto(d.email!, d.subject!, body);
+      say(d.msgMailto!, 'success');
+      return;
+    }
+
+    submit && (submit.disabled = true);
+    say(d.msgSending!, '');
+    try {
+      await postForm(FORM_ENDPOINT, 'question', { ...data, subject: d.subject! });
+      form.reset();
+      fields.forEach((el) => el.removeAttribute('aria-invalid'));
+      say(d.msgSuccess!, 'success');
+      showThanks('question');
+    } catch (err) {
+      console.error(err);
+      say(d.msgError!, 'error');
+    } finally {
+      submit && (submit.disabled = false);
+    }
+  });
+</script>

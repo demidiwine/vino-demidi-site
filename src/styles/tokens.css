@@ -1,0 +1,132 @@
+/* =========================================================
+   Design tokens — Vino Demidi
+   Палітра: Charcoal #1C1A19 · Warm Cream #F5F0E6 · Soft Gold #B89A5A · Bordeaux #641C2D
+   ========================================================= */
+:root {
+  /* --- Brand palette --- */
+  --color-black: #1c1a19; /* мʼякий теплий темний замість чистого #000 */
+  --color-cream: #f5f0e6;
+  --color-gold: #b89a5a;
+  --color-bordeaux: #641c2d;
+  --color-white: #ffffff;
+  --color-bordeaux-deep: #4b1321;
+  --color-bordeaux-hover: #99032c; /* заливка бордових кнопок при наведенні */
+  --color-bordeaux-ink: #2a0a12;
+  --color-gold-soft: #d2bb8a;
+  --color-gold-deep: #8c6d2c;
+  --color-gold-bright: #d9bc74;
+  --color-gold-light: #f3e3a6;
+  /* Золота фольга для нагород: найтемніша точка — Soft Gold, щоб темний текст мав контраст ≥ 4.5:1 */
+  --gradient-gold-foil: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-bright) 38%, var(--color-gold-light) 50%, var(--color-gold-bright) 62%, var(--color-gold) 100%);
+  --color-cream-12: rgb(245 240 230 / 0.12);
+  --color-cream-20: rgb(245 240 230 / 0.2);
+  --color-cream-45: rgb(245 240 230 / 0.45);
+  --color-cream-86: rgb(245 240 230 / 0.86);
+  --gradient-hero-scrim:
+    linear-gradient(180deg, rgb(20 4 8 / 0.55) 0%, rgb(20 4 8 / 0.05) 30%, rgb(20 4 8 / 0.15) 50%, rgb(42 10 18 / 0.92) 100%),
+    radial-gradient(ellipse at 20% 100%, rgb(100 28 45 / 0.75), transparent 60%);
+
+  /* --- Fonts --- */
+  --font-display: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
+  --font-body: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* --- Fluid type scale (360px → 1440px) --- */
+  --fs-xs: clamp(0.72rem, 0.7rem + 0.1vw, 0.78rem);
+  --fs-sm: clamp(0.84rem, 0.82rem + 0.12vw, 0.92rem);
+  --fs-base: clamp(0.98rem, 0.95rem + 0.15vw, 1.06rem);
+  --fs-lg: clamp(1.12rem, 1.05rem + 0.35vw, 1.3rem);
+  --fs-xl: clamp(1.4rem, 1.2rem + 0.9vw, 1.9rem);
+  --fs-2xl: clamp(1.9rem, 1.5rem + 1.9vw, 3.1rem);
+  --fs-3xl: clamp(2.5rem, 1.8rem + 3.4vw, 5rem);
+  --fs-4xl: clamp(3rem, 1.9rem + 5.6vw, 7.6rem);
+  --fs-section-title: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); /* єдиний розмір заголовків секцій */
+  --fs-display: clamp(3.4rem, 1.6rem + 8.5vw, 11rem);
+
+  --lh-tight: 0.95;
+  --lh-snug: 1.15;
+  --lh-body: 1.65;
+  --tracking-wide: 0.18em;
+  --tracking-wider: 0.28em;
+
+  /* --- Spacing --- */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: clamp(1.25rem, 1rem + 1vw, 2rem);
+  --space-lg: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  --space-xl: clamp(3rem, 2rem + 4vw, 6rem);
+  --space-2xl: clamp(4.5rem, 3rem + 6vw, 10rem);
+  --gutter: clamp(1rem, 0.6rem + 2vw, 3rem);
+  --container: 84rem;
+  --container-narrow: 52rem;
+
+  /* --- Shape & depth --- */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --shadow-soft: 0 1.5rem 3rem -1.5rem rgb(28 26 25 / 0.45);
+  --shadow-bottle: 0 2.5rem 2rem -2rem rgb(28 26 25 / 0.55);
+
+  /* --- Motion --- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 0.2s;
+  --dur-base: 0.45s;
+  --dur-slow: 0.9s;
+
+  /* --- Layers --- */
+  --z-header: 50;
+  --z-menu: 60;
+  --z-drawer: 80;
+  --z-gate: 90;
+  --z-preloader: 100;
+
+  /* --- Header --- */
+  --header-h: 4.5rem;
+}
+
+/* ---------- Тема сайту: лише світла ---------- */
+:root {
+  color-scheme: light;
+  --color-bg: var(--color-white);
+  --color-bg-alt: var(--color-cream);
+  --color-bg-contrast: var(--color-bordeaux);
+  --color-surface: rgb(100 28 45 / 0.04);
+  --color-surface-strong: rgb(100 28 45 / 0.08);
+  --color-text: var(--color-black);
+  --color-text-muted: rgb(28 26 25 / 0.68);
+  --color-text-on-contrast: var(--color-cream);
+  --color-accent: var(--color-bordeaux);
+  --color-accent-strong: var(--color-bordeaux-deep);
+  --color-on-accent: var(--color-cream);
+  --color-line: rgb(28 26 25 / 0.12);
+  --color-scrim: rgb(20 4 8 / 0.55);
+  --color-glow: rgb(100 28 45 / 0.12);
+  --color-header-bg: rgb(255 255 255 / 0.86);
+  --shadow-bottle: 0 2.5rem 2rem -2rem rgb(60 10 20 / 0.35);
+
+  /* Кнопки: заливка при наведенні (зліва направо) */
+  --color-btn-hover: var(--color-gold);
+  --color-on-btn-hover: var(--color-black);
+
+  /* Прелоадер — світлий варіант */
+  --color-preloader-bg: var(--color-white);
+  --color-preloader-ink: var(--color-black);
+  --color-preloader-wine: var(--color-bordeaux);
+  --color-preloader-glow: transparent;
+  --color-preloader-vignette: transparent;
+}
+
+/* Прелоадер — бордовий варіант для системної темної теми (сайт лишається світлим) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-preloader-bg: var(--color-bordeaux);
+    --color-preloader-ink: var(--color-cream);
+    --color-preloader-wine: var(--color-gold);
+    --color-preloader-glow: rgb(245 240 230 / 0.08);
+    --color-preloader-vignette: rgb(28 26 25 / 0.28);
+  }
+}

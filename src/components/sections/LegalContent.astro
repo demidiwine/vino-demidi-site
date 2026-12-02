@@ -1,0 +1,73 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  page: CollectionEntry<'legal'>;
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<article class="legal">
+  <div class="legal__inner">
+    <h1 class="legal__title" data-reveal>
+      {page.data.title}
+      {page.data.subtitle && <span class="legal__subtitle">{page.data.subtitle}</span>}
+    </h1>
+    <div class="legal__body" data-reveal-stagger><Content /></div>
+  </div>
+</article>
+
+<style>
+  .legal {
+    padding-block: calc(var(--header-h) + var(--space-xl)) var(--space-2xl);
+    background: var(--color-bg);
+  }
+  .legal__inner {
+    width: min(100% - 2 * var(--gutter), var(--container-narrow));
+    margin-inline: auto;
+  }
+  .legal__title {
+    margin-bottom: var(--space-lg);
+    font-size: var(--fs-4xl);
+    font-weight: 300;
+    line-height: var(--lh-tight);
+  }
+  .legal__subtitle {
+    display: block;
+    margin-top: var(--space-xs);
+    font-size: var(--fs-xl);
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+  .legal__body {
+    display: grid;
+    gap: var(--space-sm);
+    color: var(--color-text-muted);
+  }
+  .legal__body :global(h2) {
+    margin-top: var(--space-md);
+    font-size: var(--fs-2xl);
+    color: var(--color-text);
+  }
+  .legal__body :global(h3) {
+    margin-top: var(--space-xs);
+    font-family: var(--font-body);
+    font-size: var(--fs-base);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .legal__body :global(strong) {
+    color: var(--color-text);
+  }
+  .legal__body :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+  .legal__body :global(ul) {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-left: var(--space-md);
+    list-style: disc;
+  }
+</style>

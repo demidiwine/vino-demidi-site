@@ -1,0 +1,228 @@
+---
+import WineCard from '../ui/WineCard.astro';
+import Button from '../ui/Button.astro';
+import { getSection, getWines } from '../../lib/content';
+
+interface Props {
+  /** teaser — коротка добірка на головній; catalog — повний каталог на /wines/ */
+  variant?: 'teaser' | 'catalog';
+}
+const { variant = 'teaser' } = Astro.props;
+const isCatalog = variant === 'catalog';
+const t = await getSection('wines');
+const all = await getWines();
+const wines = isCatalog ? all : all.slice(0, t.teaserCount);
+const Heading = isCatalog ? 'h1' : 'h2';
+const counts = {
+  all: all.length,
+  red: all.filter((w) => w.data.color === 'red').length,
+  white: all.filter((w) => w.data.color === 'white').length,
+  rose: all.filter((w) => w.data.color === 'rose').length,
+};
+---
+
+<section class:list={['wines', { 'wines--catalog': isCatalog }]} id="wines">
+  <div class="container">
+    <header class="wines__head">
+      <div class="wines__intro">
+        <p class="eyebrow" data-reveal>{isCatalog ? t.page.eyebrow : t.eyebrow}</p>
+        <Heading class="section-title wines__title" data-reveal>{t.title}</Heading>
+      </div>
+      <p class="wines__lead" data-reveal>{t.lead}</p>
+    </header>
+
+    {isCatalog && (
+    <div class="wines__filters" data-reveal role="group" aria-label={t.eyebrow} data-filters>
+      {
+        t.filters.map((f, i) => (
+          <button class="filter" type="button" data-filter={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {f.label}
+            <sup class="filter__count">{counts[f.value]}</sup>
+          </button>
+        ))
+      }
+    </div>
+    )}
+
+    <div class="wines__grid" data-wine-grid data-reveal-stagger>
+      {
+        wines.map((wine, i) => (
+          <WineCard
+            wine={wine}
+            colorLabel={t.colorLabels[wine.data.color]}
+            currency={t.currency}
+            detailsLabel={t.detailsLabel}
+            eager={i < 2}
+          />
+        ))
+      }
+    </div>
+
+    {
+      !isCatalog && (
+        <div class="wines__more" data-reveal>
+          <Button href={t.allLink.href}>{t.allLink.label}</Button>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .wines {
+    padding-block: var(--space-2xl);
+    background: var(--color-bg);
+  }
+  .wines--catalog {
+    padding-top: calc(var(--header-h) + var(--space-xl));
+  }
+  .wines__more {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-lg);
+  }
+  .wines__head {
+    display: grid;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+  }
+  .wines__intro {
+    display: grid;
+    gap: var(--space-sm);
+  }
+  .wines__lead {
+    max-width: 32rem;
+    font-size: var(--fs-lg);
+    color: var(--color-text-muted);
+  }
+  .wines__filters {
+    display: flex;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-md);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: var(--space-3xs);
+  }
+  .filter {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-3xs);
+    min-height: 2.75rem;
+    padding: var(--space-2xs) var(--space-md);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      color var(--dur-base) var(--ease-out),
+      border-color var(--dur-base);
+  }
+  .filter__count {
+    font-size: var(--fs-xs);
+    opacity: 0.6;
+  }
+  .filter:hover {
+    border-color: var(--color-accent);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+  .wines__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+
+  @media (max-width: 479px) {
+    .wines__grid :global(.card__tagline) {
+      display: none;
+    }
+  }
+  @media (min-width: 768px) {
+    .wines__head {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+    .wines__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+  }
+  @media (min-width: 1280px) {
+    .wines__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+  }
+  /* Добірка на головній: 4 вина — 2 колонки на планшеті, 4 на десктопі */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .wines:not(.wines--catalog) .wines__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .wines:not(.wines--catalog) .wines__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script>
+  import { gsap, Flip, onReady, prefersReducedMotion } from '../../scripts/gsap';
+
+  const section = document.getElementById('wines');
+  const grid = section?.querySelector<HTMLElement>('[data-wine-grid]');
+  const cards = Array.from(section?.querySelectorAll<HTMLElement>('[data-card]') ?? []);
+  const buttons = Array.from(section?.querySelectorAll<HTMLButtonElement>('[data-filter]') ?? []);
+
+  // Фільтр за кольором (працює і без анімацій)
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const value = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const state = prefersReducedMotion() ? null : Flip.getState(cards);
+      cards.forEach((card) => {
+        card.hidden = value !== 'all' && card.dataset.color !== value;
+      });
+      if (state) {
+        Flip.from(state, {
+          duration: 0.7,
+          ease: 'expo.out',
+          scale: true,
+          absolute: true,
+          onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6 }),
+          onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.9, duration: 0.4 }),
+        });
+      }
+    });
+  });
+
+  onReady(() => {
+    if (prefersReducedMotion() || !section || !grid) return;
+
+
+    // Пляшка реагує на курсор
+    if (window.matchMedia('(hover: hover)').matches) {
+      cards.forEach((card) => {
+        const bottle = card.querySelector<HTMLElement>('[data-bottle]');
+        if (!bottle) return;
+        const rx = gsap.quickTo(bottle, 'rotationY', { duration: 0.6, ease: 'power3' });
+        const ry = gsap.quickTo(bottle, 'x', { duration: 0.6, ease: 'power3' });
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          rx(px * 24);
+          ry(px * 14);
+        });
+        card.addEventListener('pointerleave', () => {
+          rx(0);
+          ry(0);
+        });
+      });
+    }
+  });
+</script>

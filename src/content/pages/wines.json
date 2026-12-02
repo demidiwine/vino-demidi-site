@@ -1,0 +1,46 @@
+{
+  "section": "wines",
+  "eyebrow": "Колекція",
+  "title": "Наші вина",
+  "lead": "Одинадцять вин з одного теруару — від свіжого Рислінгу до густого, майже чорного Буккеро.",
+  "filters": [
+    {
+      "value": "all",
+      "label": "Усі"
+    },
+    {
+      "value": "red",
+      "label": "Червоні"
+    },
+    {
+      "value": "white",
+      "label": "Білі"
+    },
+    {
+      "value": "rose",
+      "label": "Рожеві"
+    }
+  ],
+  "colorLabels": {
+    "red": "Червоне",
+    "white": "Біле",
+    "rose": "Рожеве"
+  },
+  "detailsLabel": "Детальніше",
+  "awardLabel": "Нагорода",
+  "currency": "₴",
+  "teaserCount": 4,
+  "allLink": {
+    "label": "Весь каталог",
+    "href": "/wines/"
+  },
+  "page": {
+    "title": "Каталог вин — Vino Demidi",
+    "description": "Усі вина Vino Demidi: червоні, білі та рожеві вина з глиняних пагорбів Дибинців. Ціни, характеристики та замовлення з доставкою по Україні.",
+    "eyebrow": "Каталог",
+    "back": {
+      "label": "На головну",
+      "href": "/"
+    }
+  }
+}

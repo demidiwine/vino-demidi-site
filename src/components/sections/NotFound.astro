@@ -1,0 +1,54 @@
+---
+import Button from '../ui/Button.astro';
+import { getSection } from '../../lib/content';
+
+const t = await getSection('notFound');
+---
+
+<section class="notfound" aria-labelledby="notfound-title">
+  <div class="container notfound__inner">
+    <p class="notfound__code" aria-hidden="true">404</p>
+    <p class="eyebrow">{t.eyebrow}</p>
+    <h1 class="section-title" id="notfound-title">{t.heading}</h1>
+    <p class="notfound__text">{t.text}</p>
+    <div class="notfound__actions">
+      <Button href={t.home.href}>{t.home.label}</Button>
+      <Button href={t.catalog.href} variant="ghost">{t.catalog.label}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .notfound {
+    display: grid;
+    align-items: center;
+    min-height: 80svh;
+    padding-block: calc(var(--header-h) + var(--space-xl)) var(--space-2xl);
+    background: var(--color-bg);
+    overflow: hidden;
+  }
+  .notfound__inner {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-md);
+  }
+  .notfound__code {
+    font-family: var(--font-display);
+    font-size: var(--fs-display);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-gold);
+  }
+  .notfound__text {
+    max-width: 32rem;
+    font-size: var(--fs-lg);
+    color: var(--color-text-muted);
+  }
+  .notfound__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+</style>
