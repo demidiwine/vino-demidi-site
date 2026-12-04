@@ -11,12 +11,13 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  RewriteCond %{HTTPS} off
-  RewriteCond %{HTTP:X-Forwarded-Proto} !https
-  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # ТИМЧАСОВО ВИМКНЕНО, поки MiroHost не видасть SSL-сертифікат (інакше сайт не відкривається):
+  # RewriteCond %{HTTPS} off
+  # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   RewriteCond %{HTTP_HOST} ^www\.demidi\.wine$ [NC]
-  RewriteRule ^ https://demidi.wine%{REQUEST_URI} [L,R=301]
+  RewriteRule ^ %{REQUEST_SCHEME}://demidi.wine%{REQUEST_URI} [L,R=301]
 
   # ---------- Старі адреси WordPress → нові сторінки (301, щоб Google переніс позиції) ----------
   RewriteRule ^product/1-vyno-stolove-suhe-bile-kaolin-vino-demidi/?$ /wines/kaolin/ [L,R=301]
