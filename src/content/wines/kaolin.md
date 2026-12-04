@@ -7,6 +7,7 @@ color: white
 sweetness: "Сухе"
 vintage: 2023
 price: 275
+rroId: 16139694
 volume: "0,75 л"
 abv: "13,5%"
 grapes: "Солярис, Мускарис, Цитронний Магарача"

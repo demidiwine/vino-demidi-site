@@ -7,6 +7,7 @@ color: red
 sweetness: "Сухе"
 vintage: 2022
 price: 350
+rroId: 18003761
 volume: "0,75 л"
 abv: "12,5%"
 grapes: "Каберне Совіньйон"

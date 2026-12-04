@@ -7,6 +7,7 @@ color: red
 sweetness: "Сухе"
 vintage: 2024
 price: 550
+rroId: 26818357
 volume: "0,75 л"
 abv: "13,5%"
 grapes: "Сапераві"

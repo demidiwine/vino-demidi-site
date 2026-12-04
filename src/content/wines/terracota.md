@@ -7,6 +7,7 @@ color: white
 sweetness: "Сухе"
 vintage: 2024
 price: 650
+rroId: 26818389
 volume: "0,75 л"
 abv: "14,0%"
 grapes: "Солярис"

@@ -7,6 +7,7 @@ color: white
 sweetness: "Солодке – 15,0"
 vintage: 2025
 price: 750
+rroId: 25661689
 volume: "0,5 л"
 abv: "15,0%"
 grapes: "Солярис"

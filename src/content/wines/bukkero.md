@@ -7,6 +7,7 @@ color: red
 sweetness: Сухе
 vintage: 2024
 price: 950
+rroId: 26102235
 volume: 0,75 л
 abv: 14%
 grapes: Красень

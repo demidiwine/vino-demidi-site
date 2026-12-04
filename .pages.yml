@@ -95,6 +95,10 @@ content:
     type: number
     required: true
     description: Тільки число. 0 — вино не можна додати в кошик («Немає в наявності»)
+  - name: rroId
+    label: ID товару для чека (ПРРО «Каса» Приватбанку)
+    type: number
+    description: Код товару з каталогу ПРРО / LiqPay. Потрапляє у фіскальний чек після оплати карткою. Новий товар спершу додайте в каталог ПРРО, потім впишіть його ID сюди.
   - name: volume
     label: Об’єм
     type: string

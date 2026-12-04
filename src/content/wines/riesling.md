@@ -7,6 +7,7 @@ color: white
 sweetness: "Сухе"
 vintage: 2025
 price: 400
+rroId: 30715248
 volume: "0,75 л"
 abv: "13,6%"
 grapes: "Рислінг Рейнський"

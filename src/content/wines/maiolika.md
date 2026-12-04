@@ -7,6 +7,7 @@ color: rose
 sweetness: "Сухе"
 vintage: 2025
 price: 450
+rroId: 25661673
 volume: "0,75 л"
 abv: "13,0%"
 grapes: "Юпітер"

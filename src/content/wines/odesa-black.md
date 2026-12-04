@@ -7,6 +7,7 @@ color: red
 sweetness: "Сухе"
 vintage: 2023
 price: 500
+rroId: 23330881
 volume: "0,75 л"
 abv: "14,0%"
 grapes: "Одеський Чорний"

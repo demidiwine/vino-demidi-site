@@ -11,6 +11,8 @@
  *   LIQPAY_PRIVATE_KEY — private_key з кабінету LiqPay (нікому не показуйте!)
  *   LIQPAY_SANDBOX     — 1, щоб перевірити оплату без списання грошей (потім видаліть)
  *   ALLOWED_SITES      — (необовʼязково) адреси сайту через кому, напр. https://demidi.wine/
+ *   LIQPAY_RRO         — 1, щоб LiqPay автоматично створював фіскальний чек у ПРРО «Каса» Приватбанку
+ *                        (з ID товарів із сайту; ПРРО має бути підключене в кабінеті LiqPay)
  * Без ключів LiqPay сайт оформлює замовлення як «оплата після дзвінка менеджера».
  * Детально — у файлі ІНСТРУКЦІЯ.md.
  */
@@ -23,7 +25,7 @@ const SHEETS = {
   order: {
     name: 'Замовлення',
     header: ['Дата', 'Номер замовлення', 'Імʼя', 'Прізвище', 'Телефон', 'Email', 'Доставка', 'Місто',
-      'Відділення/адреса', 'Товари', 'Сума ₴', 'Коментар', 'Статус', 'Оплата', 'Статус оплати'],
+      'Відділення/адреса', 'Товари', 'Сума ₴', 'Коментар', 'Статус', 'Оплата', 'Статус оплати', 'Чек ПРРО (службове)'],
   },
   question: {
     name: 'Запитання',
@@ -36,7 +38,7 @@ const SHEETS = {
 };
 
 /** Колонки аркуша «Замовлення» (номери з 1) */
-const COL = { id: 2, total: 11, status: 13, payment: 14, payStatus: 15 };
+const COL = { id: 2, email: 6, total: 11, status: 13, payment: 14, payStatus: 15, rro: 16 };
 
 /** Адреси сайту, з яких приймаємо прайс і куди LiqPay повертає покупця */
 const DEFAULT_SITES = ['https://demidiwine.github.io/vino-demidi-site/', 'https://demidi.wine/', 'https://www.demidi.wine/'];
@@ -120,7 +122,7 @@ function saveOrder_(data) {
     if (prices) {
       const p = prices[str_(i.slug)];
       if (!p) throw new Error('unknown item: ' + str_(i.slug));
-      return { name: str_(p.name), qty: qty, sum: num_(p.price) * qty };
+      return { name: str_(p.name), qty: qty, price: num_(p.price), sum: num_(p.price) * qty, rroId: num_(p.rroId) || null };
     }
     const price = num_(i.price);
     return { name: str_(i.name), qty: qty, sum: num_(i.sum) || qty * price };
@@ -136,10 +138,17 @@ function saveOrder_(data) {
   const card = wantsCard && Boolean(prices) && liqpayReady_();
   const payment = card ? 'card' : 'manager';
 
+  // Товари для фіскального чека (ПРРО): лише якщо в кожного вина є ID товару
+  const rro = rroItems_(lines);
+  const rroMissing = card && rroEnabled_() && !rro
+    ? lines.filter(function (l) { return !l.rroId; }).map(function (l) { return l.name; })
+    : [];
+
   appendRow_('order', [
     now_(), id, str_(c.firstName), str_(c.lastName), phone, str_(c.email), delivery, str_(c.city), place,
     lines.map(function (l) { return l.name + ' × ' + l.qty + ' (' + money_(l.sum) + ' ₴)'; }).join('; '),
     total, str_(c.comment), 'Нове', PAY_LABEL[payment], card ? 'Очікує оплати' : '—',
+    rro ? JSON.stringify(rro) : '',
   ]);
 
   const msg = [
@@ -149,6 +158,7 @@ function saveOrder_(data) {
     '',
     '💰 <b>Сума: ' + money_(total) + ' ₴</b>',
     card ? '💳 Оплата онлайн (LiqPay) — очікує оплати' : '📞 Оплата після дзвінка менеджера',
+    rroMissing.length ? '⚠️ Чек ПРРО не буде створено автоматично: немає ID товару для ' + esc_(rroMissing.join(', ')) : null,
     '',
     '👤 ' + esc_((str_(c.firstName) + ' ' + str_(c.lastName)).trim()),
     phone ? '📞 ' + esc_(phone) : null,
@@ -157,7 +167,7 @@ function saveOrder_(data) {
     str_(c.comment) ? '💬 ' + esc_(str_(c.comment)) : null,
     sheetLink_(),
   ];
-  return { id: id, message: compact_(msg), liqpay: card ? liqpayForm_(id, total, str_(data.returnUrl)) : null };
+  return { id: id, message: compact_(msg), liqpay: card ? liqpayForm_(id, total, str_(data.returnUrl), rro, str_(c.email)) : null };
 }
 
 /** Повторна спроба оплати вже створеного замовлення (сума — з таблиці). */
@@ -169,8 +179,15 @@ function repeatPayment_(data) {
   const payStatus = String(sheet.getRange(row, COL.payStatus).getValue());
   if (/^Оплачено/.test(payStatus) || !liqpayReady_()) return { id: id, message: null, liqpay: null };
   const total = num_(sheet.getRange(row, COL.total).getValue());
+  let rro = null;
+  try {
+    rro = JSON.parse(String(sheet.getRange(row, COL.rro).getValue()) || 'null');
+  } catch (err) {
+    rro = null;
+  }
+  const email = String(sheet.getRange(row, COL.email).getValue());
   sheet.getRange(row, COL.payment, 1, 2).setValues([[PAY_LABEL.card, 'Очікує оплати']]);
-  return { id: id, message: null, liqpay: liqpayForm_(id, total, str_(data.returnUrl)) };
+  return { id: id, message: null, liqpay: liqpayForm_(id, total, str_(data.returnUrl), rro, email) };
 }
 
 /** Покупець передумав платити онлайн — менеджер узгодить оплату телефоном. */
@@ -260,6 +277,18 @@ function liqpayKeys_() {
   };
 }
 
+function rroEnabled_() {
+  return PropertiesService.getScriptProperties().getProperty('LIQPAY_RRO') === '1';
+}
+
+/** Рядки чека для LiqPay rro_info: [{id, amount, price, cost}]. null, якщо хоч одному товару бракує ID. */
+function rroItems_(lines) {
+  if (!lines.length || lines.some(function (l) { return !l.rroId || !l.price; })) return null;
+  return lines.map(function (l) {
+    return { id: l.rroId, amount: l.qty, price: l.price, cost: Math.round(l.price * l.qty * 100) / 100 };
+  });
+}
+
 function liqpayReady_() {
   const k = liqpayKeys_();
   return Boolean(k.pub && k.priv);
@@ -272,7 +301,7 @@ function liqpaySign_(data, priv) {
 }
 
 /** Підписаний платіж: сайт відправляє ці data + signature формою на www.liqpay.ua/api/3/checkout */
-function liqpayForm_(id, total, returnUrl) {
+function liqpayForm_(id, total, returnUrl, rro, email) {
   const k = liqpayKeys_();
   const back = isAllowedSite_(returnUrl) ? returnUrl : allowedSites_()[0] + 'cart/';
   const params = {
@@ -289,6 +318,11 @@ function liqpayForm_(id, total, returnUrl) {
     language: 'uk',
   };
   if (k.sandbox) params.sandbox = 1;
+  // Фіскальний чек у ПРРО (LiqPay створює його сам після успішної оплати)
+  if (rroEnabled_() && rro && rro.length) {
+    params.rro_info = { items: rro };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '')) params.rro_info.delivery_emails = [email];
+  }
   const data = Utilities.base64Encode(JSON.stringify(params), Utilities.Charset.UTF_8);
   return { data: data, signature: liqpaySign_(data, k.priv) };
 }
