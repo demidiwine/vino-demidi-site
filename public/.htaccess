@@ -17,6 +17,28 @@ ErrorDocument 404 /404.html
 
   RewriteCond %{HTTP_HOST} ^www\.demidi\.wine$ [NC]
   RewriteRule ^ https://demidi.wine%{REQUEST_URI} [L,R=301]
+
+  # ---------- Старі адреси WordPress → нові сторінки (301, щоб Google переніс позиції) ----------
+  RewriteRule ^product/1-vyno-stolove-suhe-bile-kaolin-vino-demidi/?$ /wines/kaolin/ [L,R=301]
+  RewriteRule ^product/vyno-ordynarne-stolove-speczialnogo-typu-suhe-bile-yandola-vino-demidi-2024/?$ /wines/yandola/ [L,R=301]
+  RewriteRule ^product/vyno-ordynarne-vytrymane-stolove-suhe-sortove-chervone-kaberne-vino-demidi/?$ /wines/cabernet/ [L,R=301]
+  RewriteRule ^product/vyno-stolove-suhe-rozheve-vino-demidi-copy/?$ /wines/maiolika/ [L,R=301]
+  RewriteRule ^product/vyno-ordynarne-vytrymane-stolove-suhe-sortove-chervone-odeskyj-chornyj-vino-demidi/?$ /wines/odesa-black/ [L,R=301]
+  RewriteRule ^product/vyno-ordynarne-vytrymane-stolove-suhe-chervone-bukkero-vino-demidi-2024/?$ /wines/bukkero/ [L,R=301]
+  RewriteRule ^product/vyno-ordynarne-vytrymane-stolove-suhe-bile-terrakota-vino-demidi-2024/?$ /wines/terracota/ [L,R=301]
+  RewriteRule ^product/vyno-ordynarne-vytrymane-stolove-suhe-sortove-chervone-saperavi-vino-demidi-2024/?$ /wines/saperavi/ [L,R=301]
+  RewriteRule ^product/vyno-sortove-suhe-bile-rysling-vino-demidi-2025/?$ /wines/riesling/ [L,R=301]
+  RewriteRule ^product/vyno-demidi-kaberne-merlo-stolove-suhe-chervone-075l/?$ /wines/cabernet-merlot/ [L,R=301]
+  RewriteRule ^product/vyno-ordynarne-stolove-speczialnogo-typu-solodke-bile-dazhb-vino-demidi/?$ /wines/dazhb/ [L,R=301]
+  # Решта товарів, магазин і категорії → каталог
+  RewriteRule ^(product|product-category|shop)(/.*)?$ /wines/ [L,R=301]
+  RewriteRule ^public-offer/?$ /dogovir-oferty/ [L,R=301]
+  RewriteRule ^delivery-and-payment/?$ /dostavka-ta-oplata/ [L,R=301]
+  RewriteRule ^privacy-policy/?$ /privacy/ [L,R=301]
+  RewriteRule ^(checkout|my-account)(/.*)?$ /cart/ [L,R=301]
+  # Старі записи блогу та архіви → головна
+  RewriteRule ^(category|tag|author|\d{4})(/.*)?$ / [L,R=301]
+  RewriteRule ^(the-dos-and-donts-of-storing-wine-at-home|sommeliers-make-better-wine-than-winemakers|balance-in-all-things-inside-every-bottle)/?$ / [L,R=301]
 </IfModule>
 
 # ---------- Стиснення ----------

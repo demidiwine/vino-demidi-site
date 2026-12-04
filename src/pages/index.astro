@@ -11,9 +11,18 @@ import Atmosphere from '../components/sections/Atmosphere.astro';
 import Visit from '../components/sections/Visit.astro';
 import Subscribe from '../components/sections/Subscribe.astro';
 import Contact from '../components/sections/Contact.astro';
+import { getImage } from 'astro:assets';
+import { getSection } from '../lib/content';
+import { img } from '../lib/images';
+import { url } from '../lib/url';
+import { wineryLd, abs } from '../lib/seo';
+
+const site = await getSection('site');
+const og = await getImage({ src: img(site.ogImage), width: 1200, height: 630, format: 'jpg', fit: 'cover' });
+const ld = wineryLd(site, abs(url('/'), Astro.site), abs(url('/icon-512.png'), Astro.site), abs(og.src, Astro.site));
 ---
 
-<Base overHero>
+<Base overHero jsonLd={ld}>
   <Hero />
   <Marquee />
   <About />

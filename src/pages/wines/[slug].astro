@@ -5,6 +5,8 @@ import Base from '../../layouts/Base.astro';
 import WineDetail from '../../components/sections/WineDetail.astro';
 import RelatedWines from '../../components/sections/RelatedWines.astro';
 import { getWines, getSection } from '../../lib/content';
+import { url } from '../../lib/url';
+import { productLd, breadcrumbsLd, abs } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const wines = await getWines();
@@ -13,10 +15,20 @@ export async function getStaticPaths() {
 
 const site = await getSection('site');
 const { wine } = Astro.props;
-const og = await getImage({ src: img(wine.data.image), width: 380, format: 'png' });
+const og = await getImage({ src: img(wine.data.image), width: 600, format: 'png' });
+const list = await getSection('wines');
+const pageUrl = abs(url(`/wines/${wine.id}/`), Astro.site);
+const ld = [
+  productLd(wine, site, pageUrl, abs(og.src, Astro.site)),
+  breadcrumbsLd([
+    [site.name, abs(url('/'), Astro.site)],
+    [list.title, abs(url('/wines/'), Astro.site)],
+    [wine.data.name, pageUrl],
+  ]),
+];
 ---
 
-<Base title={`${wine.data.name} — ${site.name}`} description={`${wine.data.tagline}. ${wine.data.fullName}.`} image={og.src}>
+<Base title={`${wine.data.name} — ${site.name}`} description={`${wine.data.tagline}. ${wine.data.fullName}.`} image={og.src} jsonLd={ld}>
   <WineDetail wine={wine} />
   <RelatedWines current={wine.id} color={wine.data.color} />
 </Base>

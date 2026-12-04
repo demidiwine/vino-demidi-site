@@ -185,6 +185,9 @@ content:
     - name: description
       label: Опис сайту для Google і соцмереж
       type: text
+    - name: ogImage
+      label: Картинка для соцмереж і месенджерів (1200×630)
+      type: string
     - name: skipLink
       label: Посилання «Перейти до вмісту» (для клавіатури)
       type: string
@@ -233,6 +236,22 @@ content:
     - name: address
       label: Адреса
       type: string
+    - name: addressParts
+      label: Адреса по частинах (для Google)
+      type: object
+      fields:
+      - name: street
+        label: Вулиця і будинок
+        type: string
+      - name: locality
+        label: Населений пункт
+        type: string
+      - name: region
+        label: Область
+        type: string
+      - name: postalCode
+        label: Поштовий індекс
+        type: string
     - name: hours
       label: Години роботи
       type: string
@@ -878,6 +897,9 @@ content:
           label: Посилання (адреса)
           type: string
           description: Сторінка сайту починається з «/», напр. /wines/ або /#contact. Зовнішнє посилання — повна адреса https://…
+      - name: ogImage
+        label: Картинка для соцмереж (1200×630)
+        type: string
     icon: FileEdit
     operations: false
   - name: page-limited

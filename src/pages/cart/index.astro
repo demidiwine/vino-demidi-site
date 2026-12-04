@@ -6,6 +6,6 @@ import { getSection } from '../../lib/content';
 const t = await getSection('cart');
 ---
 
-<Base title={t.page.title} description={t.page.description}>
+<Base title={t.page.title} description={t.page.description} noindex>
   <Cart />
 </Base>

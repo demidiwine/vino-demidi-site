@@ -41,6 +41,7 @@
     "back": {
       "label": "На головну",
       "href": "/"
-    }
+    },
+    "ogImage": "/images/og/og-wines.jpg"
   }
 }

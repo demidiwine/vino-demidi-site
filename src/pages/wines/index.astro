@@ -3,9 +3,20 @@ import Base from '../../layouts/Base.astro';
 import Wines from '../../components/sections/Wines.astro';
 import { getSection } from '../../lib/content';
 
+import { getImage } from 'astro:assets';
+import { img } from '../../lib/images';
+import { url } from '../../lib/url';
+import { breadcrumbsLd, abs } from '../../lib/seo';
+
 const t = await getSection('wines');
+const site = await getSection('site');
+const og = await getImage({ src: img(t.page.ogImage), width: 1200, height: 630, format: 'jpg', fit: 'cover' });
+const ld = breadcrumbsLd([
+  [site.name, abs(url('/'), Astro.site)],
+  [t.title, abs(url('/wines/'), Astro.site)],
+]);
 ---
 
-<Base title={t.page.title} description={t.page.description}>
+<Base title={t.page.title} description={t.page.description} image={og.src} jsonLd={ld}>
   <Wines variant="catalog" />
 </Base>

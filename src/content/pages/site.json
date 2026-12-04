@@ -3,6 +3,7 @@
   "name": "Vino Demidi",
   "title": "Vino Demidi — виноробня у Дибинцях. Унікальні ґрунти — унікальне вино",
   "description": "Vino Demidi — сімейна виноробня на глиняних пагорбах Дибинців, колишнього центру українського гончарства. Червоні, білі та рожеві вина, дегустації та екскурсії.",
+  "ogImage": "/images/og/og-home.jpg",
   "skipLink": "Перейти до вмісту",
   "nav": [
     {
@@ -36,6 +37,12 @@
   "phoneHref": "tel:+380504033569",
   "email": "vino.demidi@gmail.com",
   "address": "вул. Кирієнка Валерія, 37-А, с. Дибинці, Київська обл., 09714",
+  "addressParts": {
+    "street": "вул. Кирієнка Валерія, 37-А",
+    "locality": "с. Дибинці",
+    "region": "Київська обл.",
+    "postalCode": "09714"
+  },
   "hours": "Пн–Пт: 08:00–16:00",
   "instagram": {
     "label": "@vino.demidi",
@@ -46,11 +53,11 @@
   "legal": [
     {
       "label": "Доставка та оплата",
-      "href": "/dostavka-ta-oplata"
+      "href": "/dostavka-ta-oplata/"
     },
     {
       "label": "Договір оферти",
-      "href": "/dogovir-oferty"
+      "href": "/dogovir-oferty/"
     },
     {
       "label": "Політика конфіденційності",

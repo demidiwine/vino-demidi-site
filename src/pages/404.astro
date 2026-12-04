@@ -6,6 +6,6 @@ import { getSection } from '../lib/content';
 const t = await getSection('notFound');
 ---
 
-<Base title={t.title} description={t.description}>
+<Base title={t.title} description={t.description} noindex>
   <NotFound />
 </Base>
