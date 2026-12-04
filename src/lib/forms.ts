@@ -69,7 +69,7 @@ export function openMailto(to: string, subject: string, body: string) {
    Сайт лише просить у скрипта підписаний платіж і переводить покупця на сторінку LiqPay.
    Якщо скрипт ще не має ключів, він повертає liqpay: null — тоді замовлення оформлюється
    як «оплата після дзвінка менеджера». Щоб сховати вибір онлайн-оплати, поставте false. */
-export const ONLINE_PAYMENT = true;
+export const ONLINE_PAYMENT = false; // тимчасово вимкнено 04.12.2026 на прохання Дими; повернути true, коли скаже
 
 export const LIQPAY_CHECKOUT = 'https://www.liqpay.ua/api/3/checkout';
 
