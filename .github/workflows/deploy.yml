@@ -12,11 +12,10 @@
 name: Deploy to MiroHost
 
 on:
-  # Поки FTP-секрети не додано, публікація на MiroHost запускається лише вручну
-  # (вкладка Actions → Deploy to MiroHost → Run workflow).
-  # Після додавання секретів і підключення demidi.wine розкоментуйте push, щоб сайт оновлювався сам:
-  # push:
-  #   branches: [main]
+  # Публікація на MiroHost після кожної зміни в main (зокрема з адмінки Pages CMS)
+  # і вручну: вкладка Actions → Deploy to MiroHost → Run workflow.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
