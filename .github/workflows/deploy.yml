@@ -62,7 +62,7 @@ jobs:
             set ftp:ssl-allow $SSL; set ftp:ssl-force $SSL; set ssl:verify-certificate no;
             set ftp:passive-mode on; set ftp:prefer-epsv false;
             set net:max-retries 5; set net:reconnect-interval-base 5; set net:timeout 30;
-            mirror --reverse --delete --no-perms --parallel=4 --verbose=1 --exclude-glob .well-known/ --exclude-glob .ftp-deploy-sync-state.json dist/ \"$FTP_SERVER_DIR\";
+            mirror --reverse --delete --no-perms --parallel=4 --verbose=1 --exclude-glob .well-known/ --exclude-glob .ftp-deploy-sync-state.json dist/ $FTP_SERVER_DIR;
             bye"
 
       # Варіант для SFTP (якщо на тарифі є SSH-доступ): закоментуйте крок вище і розкоментуйте цей.
