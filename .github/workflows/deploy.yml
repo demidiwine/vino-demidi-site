@@ -42,23 +42,28 @@ jobs:
       - name: Зібрати сайт (робоча версія, з індексацією)
         run: npm run build
 
-      - name: Завантажити на MiroHost (FTPS)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
-          local-dir: ./dist/
-          # Не стирати все на сервері: дія завантажує лише змінені файли й видаляє тільки ті,
-          # що сама завантажила раніше (стан у .ftp-deploy-sync-state.json на сервері).
-          # Файли старого сайту, яких вона не завантажувала, лишаються на місці.
-          dangerous-clean-slate: false
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
+      # FTP-Deploy-Action падав на MiroHost з «ECONNRESET (data socket)», тому вивантажуємо через lftp:
+      # пасивний режим без EPSV, кілька повторів; файли, яких уже немає в dist/, видаляються з сервера.
+      - name: Встановити lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Завантажити на MiroHost
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+        run: |
+          # Запобіжник: не синхронізуємо в корінь акаунта, тільки в папку сайту
+          case "$FTP_SERVER_DIR" in ""|"/"|"./") echo "FTP_SERVER_DIR має бути папкою сайту, напр. demidi.wine/"; exit 1;; esac
+          SSL=false; [ "$FTP_PROTOCOL" = "ftps" ] && SSL=true
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" -e "
+            set ftp:ssl-allow $SSL; set ftp:ssl-force $SSL; set ssl:verify-certificate no;
+            set ftp:passive-mode on; set ftp:prefer-epsv false;
+            set net:max-retries 5; set net:reconnect-interval-base 5; set net:timeout 30;
+            mirror --reverse --delete --no-perms --parallel=4 --verbose=1 --exclude-glob .well-known/ --exclude-glob .ftp-deploy-sync-state.json dist/ \"$FTP_SERVER_DIR\";
+            bye"
 
       # Варіант для SFTP (якщо на тарифі є SSH-доступ): закоментуйте крок вище і розкоментуйте цей.
       # Секрети ті самі; FTP_SERVER_DIR — повний шлях, напр. /home/user/demidi.wine/www/
