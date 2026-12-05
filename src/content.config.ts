@@ -68,6 +68,8 @@ const pages = defineCollection({
         closeLabel: z.string(),
         phone: z.string(),
         phoneHref: z.string(),
+        // посилання для кнопки «Написати у Viber»: viber://chat?number=%2B380…
+        viberHref: z.string(),
         email: z.string(),
         address: z.string(),
         addressParts: z.object({ street: z.string(), locality: z.string(), region: z.string(), postalCode: z.string() }),
@@ -233,7 +235,8 @@ const pages = defineCollection({
           failedText: z.string(),
           pendingText: z.string(),
           retry: z.string(),
-          manager: z.string(),
+          // кнопка «оплатити після дзвінка менеджера» на екрані невдалої оплати; порожньо — кнопки немає
+          manager: z.string().nullish(),
           managerDone: z.string(),
         }),
         success: z.object({ title: z.string(), text: z.string(), mailtoText: z.string(), summaryTitle: z.string(), cta: link }),
@@ -354,8 +357,8 @@ const pages = defineCollection({
         pairingTitle: z.string(),
         orderTitle: z.string(),
         orderText: z.string(),
-        orderCall: z.string(),
         orderWrite: z.string(),
+        orderViber: z.string(),
         relatedTitle: z.string(),
       }),
     ]),

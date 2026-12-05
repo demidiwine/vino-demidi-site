@@ -52,7 +52,7 @@ const pr = t.payReturn;
       <p data-payret-text role="status" aria-live="polite"></p>
       <div class="cartpage__payret-actions" data-payret-actions hidden>
         <button class="cartpage__btn cartpage__btn--solid u-fill u-fill--wine" type="button" data-pay-retry>{pr.retry}</button>
-        <button class="cartpage__btn u-fill" type="button" data-pay-manager>{pr.manager}</button>
+        {pr.manager && <button class="cartpage__btn u-fill" type="button" data-pay-manager>{pr.manager}</button>}
       </div>
     </div>
 
@@ -109,8 +109,8 @@ const pr = t.payReturn;
               <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern={PHONE_PATTERN} required placeholder={c.phonePlaceholder} />
             </div>
             <div class="cfield">
-              <label for="co-email">{c.email}</label>
-              <input id="co-email" name="email" type="email" autocomplete="email" />
+              <label for="co-email">{c.email} <span aria-hidden="true">*</span></label>
+              <input id="co-email" name="email" type="email" autocomplete="email" required />
             </div>
 
             <fieldset class="cfield cfield--wide delivery">
