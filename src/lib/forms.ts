@@ -71,6 +71,11 @@ export function openMailto(to: string, subject: string, body: string) {
    як «оплата після дзвінка менеджера». Щоб сховати вибір онлайн-оплати, поставте false. */
 export const ONLINE_PAYMENT = false; // тимчасово вимкнено 04.12.2026 на прохання Дими; повернути true, коли скаже
 
+/* Поки ONLINE_PAYMENT = false, онлайн-оплату можна дозволити лише для окремих товарів (slug).
+   Вибір оплати карткою з'являється, тільки коли в кошику є ЛИШЕ ці товари.
+   05.12.2026: тестова «Екскурсія» — для перевірки оплати й фіскального чека. */
+export const ONLINE_PAYMENT_ONLY: string[] = ['ekskursiia'];
+
 export const LIQPAY_CHECKOUT = 'https://www.liqpay.ua/api/3/checkout';
 
 export interface LiqpayForm {

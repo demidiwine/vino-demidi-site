@@ -2,7 +2,8 @@
 import { url } from '../../lib/url';
 import { getSection, inlineLinks } from '../../lib/content';
 import Honeypot from '../ui/Honeypot.astro';
-import { ONLINE_PAYMENT, PHONE_PATTERN } from '../../lib/forms';
+import { ONLINE_PAYMENT, ONLINE_PAYMENT_ONLY, PHONE_PATTERN } from '../../lib/forms';
+const PAY_LIMITED = !ONLINE_PAYMENT && ONLINE_PAYMENT_ONLY.length > 0;
 
 const t = await getSection('cart');
 const site = await getSection('site');
@@ -139,12 +140,12 @@ const pr = t.payReturn;
             <p class="cfield cfield--wide checkout__pickup" data-for="pickup" hidden>{c.pickupNote}</p>
 
             {
-              ONLINE_PAYMENT && (
-                <fieldset class="cfield cfield--wide delivery payment">
+              (ONLINE_PAYMENT || PAY_LIMITED) && (
+                <fieldset class="cfield cfield--wide delivery payment" hidden={PAY_LIMITED} data-pay-only={PAY_LIMITED ? ONLINE_PAYMENT_ONLY.join(' ') : undefined}>
                   <legend>{c.payment} <span aria-hidden="true">*</span></legend>
                   {c.paymentOptions.map((o, i) => (
                     <label class="delivery__opt payment__opt">
-                      <input type="radio" name="payment" value={o.value} checked={i === 0} required data-payment />
+                      <input type="radio" name="payment" value={o.value} checked={i === 0} required disabled={PAY_LIMITED} data-payment />
                       <span>
                         {o.label}
                         <small class="payment__hint">{o.hint}</small>
@@ -536,7 +537,17 @@ const pr = t.payReturn;
     });
   };
   /* Текст підказки й кнопки залежно від способу оплати */
-  const isCard = () => form?.querySelector<HTMLInputElement>('[data-payment]:checked')?.value === 'card';
+  const isCard = () => form?.querySelector<HTMLInputElement>('[data-payment]:checked:not(:disabled)')?.value === 'card';
+  /* Онлайн-оплата лише для окремих товарів (ONLINE_PAYMENT_ONLY): показуємо вибір, коли в кошику тільки вони */
+  const payOnly = form?.querySelector<HTMLFieldSetElement>('[data-pay-only]');
+  const syncPayAllowed = () => {
+    if (!payOnly) return;
+    const allowed = payOnly.dataset.payOnly!.split(' ');
+    const items = getCart();
+    const on = items.length > 0 && items.every((i) => allowed.includes(i.slug));
+    payOnly.hidden = !on;
+    payOnly.querySelectorAll<HTMLInputElement>('[data-payment]').forEach((r) => (r.disabled = !on));
+  };
   const syncPayment = () => {
     if (!form?.querySelector('[data-payment]')) return;
     const d = form.dataset;
@@ -549,7 +560,12 @@ const pr = t.payReturn;
     if (t.matches('[data-payment]')) syncPayment();
   });
   syncDelivery();
+  syncPayAllowed();
   syncPayment();
+  document.addEventListener('cart:change', () => {
+    syncPayAllowed();
+    syncPayment();
+  });
 
   /* Подяка з підсумком на сторінці */
   function showDone(items: CartItem[], total: number, totalLabel: string, viaMail = false) {
