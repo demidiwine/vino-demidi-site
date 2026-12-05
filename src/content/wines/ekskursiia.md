@@ -1,19 +1,22 @@
 ---
-name: "Екскурсія"
+name: Екскурсія
 slug: ekskursiia
-fullName: "Екскурсія (тестовий товар)"
-tagline: "Тестовий товар для перевірки оплати і фіскального чека"
+fullName: Екскурсія (тестовий товар)
+tagline: Тестовий товар для перевірки оплати і фіскального чека
 color: white
-sweetness: "—"
+sweetness: —
 price: 200
 rroId: 32207326
-volume: "1 особа"
-abv: "—"
-grapes: "—"
-aroma: "—"
-taste: "—"
+hidden: true
+volume: 1 особа
+abv: —
+grapes: —
+aroma: —
+taste: —
+pairing: []
+awards: []
 image: /images/vineyard.jpg
-imageAlt: "Виноградник Vino Demidi"
+imageAlt: Виноградник Vino Demidi
 order: 99
 ---
 Тестовий товар. Після перевірки оплати його можна сховати в адмінці перемикачем «Сховати з сайту».
