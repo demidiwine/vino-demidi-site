@@ -1420,6 +1420,15 @@ content:
       - name: branchPlaceholder
         label: Підказка в полі «Відділення»
         type: string
+      - name: cityPlaceholder
+        label: Підказка в полі «Місто»
+        type: string
+      - name: npEmpty
+        label: Текст, коли Нова пошта нічого не знайшла
+        type: string
+      - name: branchNeedsCity
+        label: Підказка «спершу оберіть місто»
+        type: string
       - name: address
         label: Поле «Адреса»
         type: string

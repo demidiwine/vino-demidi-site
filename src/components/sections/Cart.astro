@@ -72,6 +72,8 @@ const pr = t.payReturn;
           data-msg-invalid={c.invalid}
           data-msg-error={c.error}
           data-msg-redirect={c.redirecting}
+          data-np-empty={c.npEmpty}
+          data-np-needs-city={c.branchNeedsCity}
           data-note-manager={c.note}
           data-note-card={c.noteCard}
           data-submit-manager={c.submit}
@@ -127,7 +129,7 @@ const pr = t.payReturn;
 
             <div class="cfield" data-for="np-branch np-courier">
               <label for="co-city">{c.city} <span aria-hidden="true">*</span></label>
-              <input id="co-city" name="city" type="text" autocomplete="address-level2" required />
+              <input id="co-city" name="city" type="text" autocomplete="address-level2" required placeholder={c.cityPlaceholder} />
             </div>
             <div class="cfield" data-for="np-branch">
               <label for="co-branch">{c.branch} <span aria-hidden="true">*</span></label>
@@ -318,6 +320,51 @@ const pr = t.payReturn;
   .cfield textarea {
     resize: vertical;
   }
+
+  /* Випадаючий список підказок (Нова пошта); елементи створюються скриптом */
+  .cfield:global(.cb) {
+    position: relative;
+  }
+  .cfield :global(.cb-list) {
+    position: absolute;
+    z-index: 20;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 18rem;
+    margin: var(--space-3xs) 0 0;
+    padding: var(--space-3xs);
+    overflow-y: auto;
+    list-style: none;
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+  }
+  .cfield :global(.cb-list[hidden]) {
+    display: none;
+  }
+  .cfield :global(.cb-list li) {
+    display: grid;
+    gap: 0.125rem;
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-sm);
+    line-height: 1.35;
+    cursor: pointer;
+  }
+  .cfield :global(.cb-list li small) {
+    font-size: var(--fs-xs);
+    color: var(--color-text-muted);
+  }
+  .cfield :global(.cb-list li[aria-selected='true']),
+  .cfield :global(.cb-list li[role='option']:hover) {
+    background: var(--color-surface-strong);
+  }
+  .cfield :global(.cb-list .cb-empty) {
+    color: var(--color-text-muted);
+    cursor: default;
+  }
   .cfield input:focus,
   .cfield textarea:focus {
     outline: none;
@@ -499,6 +546,8 @@ const pr = t.payReturn;
     postOrderAction,
     payUrls,
   } from '../../lib/forms';
+  import { combobox } from '../../lib/combobox';
+  import { searchCities, searchBranches } from '../../lib/novaposhta';
 
   const BASE = import.meta.env.BASE_URL;
   const PENDING_KEY = 'demidi-pending-order';
@@ -559,6 +608,37 @@ const pr = t.payReturn;
     if (t.matches('[data-delivery]')) syncDelivery();
     if (t.matches('[data-payment]')) syncPayment();
   });
+  /* Підказки Нової пошти: місто → відділення/поштомат */
+  const cityInput = form?.querySelector<HTMLInputElement>('#co-city');
+  const branchInput = form?.querySelector<HTMLInputElement>('#co-branch');
+  if (form && cityInput && branchInput) {
+    let cityRef = '';
+    const empty = form.dataset.npEmpty!;
+    const branchBox = combobox({
+      input: branchInput,
+      emptyText: empty,
+      load: (q, signal) => (cityRef ? searchBranches(cityRef, q, signal) : null),
+    });
+    combobox({
+      input: cityInput,
+      minChars: 2,
+      emptyText: empty,
+      load: (q, signal) => searchCities(q, signal),
+      onInput: () => {
+        cityRef = '';
+        branchInput.placeholder = form.dataset.npNeedsCity!;
+      },
+      onSelect: (o) => {
+        cityRef = o.ref ?? '';
+        branchInput.value = '';
+        branchInput.placeholder = branchInput.dataset.ph!;
+        if (!branchInput.disabled) branchInput.focus();
+        else branchBox.close();
+      },
+    });
+    branchInput.dataset.ph = branchInput.placeholder;
+  }
+
   syncDelivery();
   syncPayAllowed();
   syncPayment();
