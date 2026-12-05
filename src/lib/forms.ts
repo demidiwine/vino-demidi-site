@@ -12,7 +12,7 @@
 
    ВАЖЛИВО: токен Telegram-бота НЕ вписується сюди — він зберігається тільки в налаштуваннях скрипта. */
 export const SHEETS_ENDPOINT =
-  'https://script.google.com/macros/s/AKfycbystfQDqf6qdmzjz9eu8p-IIj4R080vfJlMZxIGdTCQ45Mz-l0vOPfSNwxoB879xVOPCg/exec';
+  'https://script.google.com/macros/s/AKfycbxqpEZ5VMkRlHnZyb0F-9Nmc77H70DhwJP5DzH_m40gBcNedmEyATZ59ozLHHltPWbaRQ/exec';
 
 // Кожну форму можна за потреби направити на окрему адресу; за замовчуванням — спільний обробник.
 export const FORM_ENDPOINT = SHEETS_ENDPOINT;
