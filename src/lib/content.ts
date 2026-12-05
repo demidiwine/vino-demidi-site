@@ -15,9 +15,9 @@ export async function getSection<K extends SectionName>(name: K): Promise<Sectio
   return entry.data as Section<K>;
 }
 
-/** Усі вина, впорядковані за полем order. */
+/** Усі видимі вина (без hidden: true), впорядковані за полем order. */
 export async function getWines() {
-  const wines = await getCollection('wines');
+  const wines = await getCollection('wines', (w) => !w.data.hidden);
   return wines.sort((a, b) => a.data.order - b.data.order);
 }
 

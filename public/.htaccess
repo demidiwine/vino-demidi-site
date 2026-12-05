@@ -28,7 +28,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^product/vyno-ordynarne-vytrymane-stolove-suhe-bile-terrakota-vino-demidi-2024/?$ /wines/terracota/ [L,R=301]
   RewriteRule ^product/vyno-ordynarne-vytrymane-stolove-suhe-sortove-chervone-saperavi-vino-demidi-2024/?$ /wines/saperavi/ [L,R=301]
   RewriteRule ^product/vyno-sortove-suhe-bile-rysling-vino-demidi-2025/?$ /wines/riesling/ [L,R=301]
-  RewriteRule ^product/vyno-demidi-kaberne-merlo-stolove-suhe-chervone-075l/?$ /wines/cabernet-merlot/ [L,R=301]
+  RewriteRule ^product/vyno-demidi-kaberne-merlo-stolove-suhe-chervone-075l/?$ /wines/ [L,R=301]
   RewriteRule ^product/vyno-ordynarne-stolove-speczialnogo-typu-solodke-bile-dazhb-vino-demidi/?$ /wines/dazhb/ [L,R=301]
   # Решта товарів, магазин і категорії → каталог
   RewriteRule ^(product|product-category|shop)(/.*)?$ /wines/ [L,R=301]

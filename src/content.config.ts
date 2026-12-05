@@ -20,6 +20,8 @@ const wines = defineCollection({
       price: z.number(),
       // ID товару в ПРРО «Каса» Приватбанку / каталозі товарів LiqPay — потрапляє у фіскальний чек
       rroId: z.number().int().positive().nullish(),
+      // true — вино приховане з сайту (каталог, сторінка, кошик, sitemap), файл лишається
+      hidden: z.boolean().nullish(),
       volume: z.string(),
       abv: z.string(),
       grapes: z.string(),
