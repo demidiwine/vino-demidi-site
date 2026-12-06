@@ -328,6 +328,9 @@ content:
     - name: rights
       label: Текст про права
       type: string
+    - name: paymentsLabel
+      label: Підпис логотипів Visa/Mastercard (для незрячих)
+      type: string
     - name: notice
       label: Попередження внизу
       type: text

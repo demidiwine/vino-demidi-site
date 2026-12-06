@@ -1,6 +1,7 @@
 ---
 import { url } from '../../lib/url';
 import Logo from '../ui/Logo.astro';
+import PaymentLogos from '../ui/PaymentLogos.astro';
 import { getSection } from '../../lib/content';
 
 const t = await getSection('footer');
@@ -38,6 +39,9 @@ const year = new Date().getFullYear();
   <div class="container footer__bottom">
     <p>© {year} {site.name}. {t.rights}</p>
     <p>{t.notice}</p>
+    <div class="footer__pay">
+      <PaymentLogos label={t.paymentsLabel} />
+    </div>
   </div>
 </footer>
 
@@ -96,7 +100,12 @@ const year = new Date().getFullYear();
     border-top: var(--border-width) solid currentColor;
     border-top-color: color-mix(in srgb, currentColor 20%, transparent);
     font-size: var(--fs-xs);
+  }
+  .footer__bottom p {
     opacity: 0.65;
+  }
+  .footer__pay {
+    margin-top: var(--space-2xs);
   }
 
   @media (min-width: 1024px) {
@@ -107,7 +116,12 @@ const year = new Date().getFullYear();
       grid-column: auto;
     }
     .footer__bottom {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      column-gap: var(--space-md);
+    }
+    .footer__pay {
+      margin-top: 0;
     }
   }
 </style>

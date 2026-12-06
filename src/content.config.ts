@@ -336,6 +336,7 @@ const pages = defineCollection({
         legalTitle: z.string(),
         contactTitle: z.string(),
         rights: z.string(),
+        paymentsLabel: z.string(),
         notice: z.string(),
       }),
       z.object({
