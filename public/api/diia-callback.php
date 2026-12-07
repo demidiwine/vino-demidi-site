@@ -32,6 +32,12 @@ function cfg() {
     $f = __DIR__ . '/diia-config.php';
     $c = is_file($f) ? (include $f) : [];
     if (!is_array($c)) $c = [];
+    // Прибираємо пробіли, лапки й підписи на кшталт «acquirer_token:», якщо їх скопіювали разом із ключем
+    foreach (['acquirer', 'auth', 'host'] as $k) {
+      $v = trim((string) ($c[$k] ?? ''), " \t\n\r\0\x0B\"'");
+      $v = preg_replace('/^(auth_)?acquirer_token\s*[:=]\s*/i', '', $v);
+      $c[$k] = trim($v, " \t\n\r\"'");
+    }
   }
   return $c;
 }
@@ -222,6 +228,22 @@ if ($action === 'start') {
     @unlink(data_dir() . '/session.json');
     out(['ok' => false, 'error' => 'diia unavailable', 'detail' => substr($e->getMessage(), 0, 300)], 502);
   }
+}
+
+// Діагностика налаштувань без розкриття ключів
+if ($action === 'diag') {
+  $c = cfg();
+  $dec = base64_decode($c['auth'] ?? '', true);
+  $parts = $dec !== false ? explode(':', $dec, 2) : [];
+  out([
+    'ok' => true,
+    'host' => $c['host'] ?? null,
+    'acquirerLen' => strlen($c['acquirer'] ?? ''),
+    'authLen' => strlen($c['auth'] ?? ''),
+    'authIsBase64' => $dec !== false,
+    'authHasColon' => count($parts) === 2,
+    'authPasswordMatchesAcquirer' => count($parts) === 2 && $parts[1] === ($c['acquirer'] ?? ''),
+  ]);
 }
 
 // Перевірка, що адреса працює
