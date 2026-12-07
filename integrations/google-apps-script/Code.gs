@@ -13,6 +13,8 @@
  *   ALLOWED_SITES      — (необовʼязково) адреси сайту через кому, напр. https://demidi.wine/
  *   LIQPAY_RRO         — 1, щоб LiqPay автоматично створював фіскальний чек у ПРРО «Каса» Приватбанку
  *                        (з ID товарів із сайту; ПРРО має бути підключене в кабінеті LiqPay)
+ *   DIIA_REQUIRED      — 1, щоб не приймати замовлення без підтвердження віку через Дію
+ *                        (вмикати лише після запуску перевірки віку для всіх покупців на сайті)
  * Без ключів LiqPay сайт оформлює замовлення як «оплата після дзвінка менеджера».
  * Детально — у файлі ІНСТРУКЦІЯ.md.
  */
@@ -71,7 +73,13 @@ function doPost(e) {
     if (!SHEETS[type] && type !== 'pay' && type !== 'manager') return json_({ ok: false, error: 'unknown type' });
 
     // Прайс із сайту завантажуємо до блокування (мережевий запит)
-    if (type === 'order') data._prices = loadPrices_(str_(data.pricesUrl));
+    if (type === 'order') {
+      data._prices = loadPrices_(str_(data.pricesUrl));
+      data._ageOk = diiaVerified_(str_(data.diiaRequestId), str_(data.pricesUrl));
+      if (!data._ageOk && PropertiesService.getScriptProperties().getProperty('DIIA_REQUIRED') === '1') {
+        return json_({ ok: false, error: 'age not verified' });
+      }
+    }
 
     let result;
     const lock = LockService.getScriptLock();
@@ -158,6 +166,7 @@ function saveOrder_(data) {
     '',
     '💰 <b>Сума: ' + money_(total) + ' ₴</b>',
     card ? '💳 Оплата онлайн (LiqPay) — очікує оплати' : '📞 Оплата після дзвінка менеджера',
+    data._ageOk ? '🪪 Вік підтверджено через Дію' : null,
     rroMissing.length ? '⚠️ Чек ПРРО не буде створено автоматично: немає ID товару для ' + esc_(rroMissing.join(', ')) : null,
     '',
     '👤 ' + esc_((str_(c.firstName) + ' ' + str_(c.lastName)).trim()),
@@ -424,6 +433,20 @@ function loadPrices_(u) {
   } catch (err) {
     console.error('prices: ' + err);
     return null;
+  }
+}
+
+/** Чи підтвердила Дія вік покупця (відповідь зберігає сайт: api/diia-callback.php). */
+function diiaVerified_(requestId, pricesUrl) {
+  if (!/^[a-f0-9-]{36}$/.test(requestId) || !isAllowedSite_(pricesUrl)) return false;
+  const root = pricesUrl.replace(/prices\.json.*$/, '');
+  try {
+    const res = UrlFetchApp.fetch(root + 'api/diia-callback.php?action=status&requestId=' + requestId, { muteHttpExceptions: true });
+    const j = JSON.parse(res.getContentText('UTF-8'));
+    return Boolean(j && j.status === 'done' && j.success === true);
+  } catch (err) {
+    console.error('diia: ' + err);
+    return false;
   }
 }
 

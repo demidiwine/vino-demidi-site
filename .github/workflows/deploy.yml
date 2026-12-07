@@ -42,6 +42,27 @@ jobs:
       - name: Зібрати сайт (робоча версія, з індексацією)
         run: npm run build
 
+      # Ключі Дії (перевірка віку) — лише з секретів, у файл, який сервер не віддає браузеру (api/.htaccess)
+      - name: Налаштування Дії
+        env:
+          DIIA_ACQUIRER_TOKEN: ${{ secrets.DIIA_ACQUIRER_TOKEN }}
+          DIIA_AUTH_TOKEN: ${{ secrets.DIIA_AUTH_TOKEN }}
+          DIIA_HOST: ${{ vars.DIIA_HOST || 'api2s.diia.gov.ua' }}
+        run: |
+          if [ -n "$DIIA_ACQUIRER_TOKEN" ]; then
+            php_str() { printf "'%s'" "$(printf '%s' "$1" | sed "s/[\\\\']/\\\\&/g")"; }
+            {
+              echo "<?php return ["
+              echo "  'acquirer' => $(php_str "$DIIA_ACQUIRER_TOKEN"),"
+              echo "  'auth' => $(php_str "$DIIA_AUTH_TOKEN"),"
+              echo "  'host' => $(php_str "$DIIA_HOST"),"
+              echo "];"
+            } > dist/api/diia-config.php
+            echo "Дія: налаштовано ($DIIA_HOST)"
+          else
+            echo "Дія: секрет DIIA_ACQUIRER_TOKEN не задано — перевірка віку вимкнена"
+          fi
+
       # FTP-Deploy-Action падав на MiroHost з «ECONNRESET (data socket)», тому вивантажуємо через lftp:
       # пасивний режим без EPSV, кілька повторів; файли, яких уже немає в dist/, видаляються з сервера.
       - name: Встановити lftp

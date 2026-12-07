@@ -1501,6 +1501,43 @@ content:
       - name: redirecting
         label: Текст «Переходимо до оплати…»
         type: string
+      - name: ageCheck
+        label: Перевірка віку через Дію
+        type: object
+        fields:
+        - name: title
+          label: Заголовок
+          type: string
+        - name: text
+          label: Пояснення
+          type: text
+        - name: button
+          label: Кнопка
+          type: string
+        - name: qrHint
+          label: Підказка біля QR-коду
+          type: text
+        - name: openHere
+          label: Посилання «Відкрити Дію на цьому пристрої»
+          type: string
+        - name: waiting
+          label: Очікування
+          type: string
+        - name: success
+          label: Вік підтверджено
+          type: string
+        - name: fail
+          label: Вік не підтверджено
+          type: string
+        - name: expired
+          label: Час минув
+          type: string
+        - name: error
+          label: Помилка звʼязку з Дією
+          type: string
+        - name: required
+          label: Нагадування перед оплатою
+          type: string
     - name: success
       label: Після оформлення замовлення
       type: object

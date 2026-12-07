@@ -3,6 +3,7 @@ import { url } from '../../lib/url';
 import { getSection, inlineLinks } from '../../lib/content';
 import Honeypot from '../ui/Honeypot.astro';
 import { ONLINE_PAYMENT, ONLINE_PAYMENT_ONLY, PHONE_PATTERN } from '../../lib/forms';
+import AgeCheck from '../ui/AgeCheck.astro';
 const PAY_LIMITED = !ONLINE_PAYMENT && ONLINE_PAYMENT_ONLY.length > 0;
 
 const t = await getSection('cart');
@@ -70,6 +71,7 @@ const pr = t.payReturn;
           aria-labelledby="checkout-title"
           data-msg-sending={c.sending}
           data-msg-invalid={c.invalid}
+          data-msg-age={c.ageCheck.required}
           data-msg-error={c.error}
           data-msg-redirect={c.redirecting}
           data-np-empty={c.npEmpty}
@@ -167,6 +169,8 @@ const pr = t.payReturn;
               <input type="checkbox" name="consent" required />
               <span set:html={inlineLinks(c.consent)} />
             </label>
+
+            <AgeCheck t={c.ageCheck} />
           </div>
 
           <p class="checkout__note" data-pay-note>{ONLINE_PAYMENT ? c.noteCard : c.note}</p>
@@ -548,6 +552,7 @@ const pr = t.payReturn;
   } from '../../lib/forms';
   import { combobox } from '../../lib/combobox';
   import { searchCities, searchBranches } from '../../lib/novaposhta';
+  import { verifiedRequest } from '../../lib/diia';
 
   const BASE = import.meta.env.BASE_URL;
   const PENDING_KEY = 'demidi-pending-order';
@@ -603,6 +608,7 @@ const pr = t.payReturn;
     document.querySelectorAll<HTMLElement>('[data-pay-note]').forEach((el) => (el.textContent = isCard() ? d.noteCard! : d.noteManager!));
     if (submit) submit.textContent = isCard() ? d.submitCard! : d.submitManager!;
   };
+  form?.addEventListener('age:verified', () => say('', ''));
   form?.addEventListener('change', (e) => {
     const t = e.target as HTMLElement;
     if (t.matches('[data-delivery]')) syncDelivery();
@@ -708,6 +714,15 @@ const pr = t.payReturn;
       return;
     }
 
+    // Перевірка віку через Дію (якщо ввімкнена): без підтвердження далі не пускаємо
+    const ageRequest = verifiedRequest();
+    if (form.dataset.ageRequired && !ageRequest) {
+      say(d.msgAge!, 'error');
+      form.querySelector<HTMLElement>('[data-age]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      form.querySelector<HTMLButtonElement>('[data-age-start]')?.focus({ preventScroll: true });
+      return;
+    }
+
     const items = getCart();
     if (!items.length || isBot(form)) return;
     const data = Object.fromEntries(Array.from(new FormData(form).entries()).map(([k, v]) => [k, String(v).trim()]));
@@ -730,6 +745,7 @@ const pr = t.payReturn;
           ...payUrls(BASE),
           items: items.map(({ slug, name, price, qty }) => ({ slug, name, price, qty, sum: price * qty })),
           total,
+          diiaRequestId: form.dataset.ageRequired ? ageRequest : null,
           text: orderText(items, data, deliveryLabel, L),
         });
         orderId = res?.id ?? null;

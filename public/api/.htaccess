@@ -1,0 +1,4 @@
+# Файл з ключами Дії створює деплой; відкривати його з браузера заборонено
+<Files "diia-config.php">
+  Require all denied
+</Files>
