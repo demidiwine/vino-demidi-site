@@ -130,4 +130,4 @@ export const PHONE_PATTERN = String.raw`[\+0-9\(\)\s\-]{7,20}`;
    'test' — крок видно лише тестувальникам: відкрийте https://demidi.wine/cart/?diiatest=1
             (вимкнути на своєму пристрої: ?diiatest=0). Працює з тестовим застосунком Дія;
    'on'   — обовʼязково для всіх покупців перед оплатою (лише з робочим токеном Дії). */
-export const AGE_CHECK: 'off' | 'test' | 'on' = 'test';
+export const AGE_CHECK: 'off' | 'test' | 'on' = 'on'; // увімкнено для всіх 10.12.2026
