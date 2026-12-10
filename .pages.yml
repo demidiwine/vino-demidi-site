@@ -1388,8 +1388,8 @@ content:
       - name: phone
         label: Поле «Телефон»
         type: string
-      - name: phonePlaceholder
-        label: Підказка в полі «Телефон»
+      - name: phoneCountry
+        label: Підпис вибору країни (для незрячих)
         type: string
       - name: email
         label: Поле «Email»

@@ -83,7 +83,9 @@ export function restoreDraft(form: HTMLFormElement) {
     const d = JSON.parse(ls.get(DRAFT_KEY) || 'null');
     ls.del(DRAFT_KEY);
     if (!d || Date.now() - d.at > 30 * 60 * 1000) return false;
+    if (d.fields.phone) form.dispatchEvent(new CustomEvent('phone:restore', { detail: d.fields.phone }));
     Object.entries(d.fields as Record<string, string>).forEach(([name, value]) => {
+      if (name === 'phone') return;
       form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[name="${CSS.escape(name)}"]`).forEach((el) => {
         if (el instanceof HTMLInputElement && el.type === 'radio') {
           el.checked = el.value === value;

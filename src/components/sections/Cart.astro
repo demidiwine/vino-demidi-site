@@ -2,8 +2,9 @@
 import { url } from '../../lib/url';
 import { getSection, inlineLinks } from '../../lib/content';
 import Honeypot from '../ui/Honeypot.astro';
-import { ONLINE_PAYMENT, ONLINE_PAYMENT_ONLY, PHONE_PATTERN } from '../../lib/forms';
+import { ONLINE_PAYMENT, ONLINE_PAYMENT_ONLY } from '../../lib/forms';
 import AgeCheck from '../ui/AgeCheck.astro';
+import PhoneField from '../ui/PhoneField.astro';
 const PAY_LIMITED = !ONLINE_PAYMENT && ONLINE_PAYMENT_ONLY.length > 0;
 
 const t = await getSection('cart');
@@ -110,7 +111,7 @@ const pr = t.payReturn;
             </div>
             <div class="cfield">
               <label for="co-phone">{c.phone} <span aria-hidden="true">*</span></label>
-              <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern={PHONE_PATTERN} required placeholder={c.phonePlaceholder} />
+              <PhoneField id="co-phone" countryLabel={c.phoneCountry} />
             </div>
             <div class="cfield">
               <label for="co-email">{c.email} <span aria-hidden="true">*</span></label>
@@ -385,12 +386,12 @@ const pr = t.payReturn;
   .delivery legend {
     margin-bottom: var(--space-2xs);
   }
-  .delivery__opt {
+  .delivery .delivery__opt {
     display: flex !important;
     align-items: center;
-    gap: var(--space-xs);
-    min-height: 3rem;
-    padding: var(--space-2xs) var(--space-sm);
+    gap: var(--space-sm);
+    min-height: 3.5rem;
+    padding: var(--space-sm) var(--space-md);
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-md);
     font-size: var(--fs-base) !important;
@@ -400,7 +401,7 @@ const pr = t.payReturn;
     color: var(--color-text) !important;
     cursor: pointer;
   }
-  .delivery__opt:has(input:checked) {
+  .delivery .delivery__opt:has(input:checked) {
     border-color: var(--color-accent);
     background: var(--color-surface);
   }
@@ -491,7 +492,7 @@ const pr = t.payReturn;
   }
   .payment__opt span {
     display: grid;
-    gap: 0.15em;
+    gap: 0.25em;
   }
   .payment__hint {
     font-size: var(--fs-xs);

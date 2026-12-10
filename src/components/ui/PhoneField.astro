@@ -1,0 +1,133 @@
+---
+/* Поле телефону з вибором країни (прапорець + код). За замовчуванням — Україна (+380).
+   У форму йде одне поле name="phone" у форматі «+380 50 123 45 67». */
+import { COUNTRIES, placeholderFor } from '../../lib/phone';
+
+interface Props {
+  id: string;
+  countryLabel: string;
+}
+const { id, countryLabel } = Astro.props;
+const ua = COUNTRIES[0];
+---
+<div class="phone" data-phone>
+  <div class="phone__row">
+    <span class="phone__country">
+      <select aria-label={countryLabel} data-phone-country>
+        {COUNTRIES.map((c) => <option value={c.iso} selected={c === ua}>{c.flag} {c.name} +{c.code}</option>)}
+      </select>
+      <span class="phone__shown" aria-hidden="true" data-phone-shown>{ua.flag} +{ua.code}</span>
+      <svg class="phone__chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </span>
+    <input
+      id={id}
+      type="tel"
+      inputmode="numeric"
+      autocomplete="tel-national"
+      required
+      placeholder={placeholderFor(ua)}
+      data-phone-local
+      data-min={ua.min}
+      data-max={ua.max}
+    />
+  </div>
+  <input type="hidden" name="phone" data-phone-full />
+</div>
+
+<style>
+  .phone__row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-xs);
+    border-bottom: var(--border-width) solid var(--color-line);
+    transition: border-color var(--dur-fast);
+  }
+  .phone__row:focus-within {
+    border-bottom-color: var(--color-accent);
+  }
+  .phone__country {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    flex: none;
+    padding-right: var(--space-xs);
+    margin-block: var(--space-xs);
+    border-right: var(--border-width) solid var(--color-line);
+    font-size: var(--fs-lg);
+    white-space: nowrap;
+  }
+  .phone__country select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 1rem; /* щоб iOS не збільшував сторінку */
+  }
+  .phone__country:focus-within .phone__shown {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  .phone__chev {
+    color: var(--color-text-muted);
+  }
+  .phone__row input {
+    flex: 1;
+    min-width: 0;
+    min-height: 3rem;
+    padding: var(--space-xs) 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--fs-lg);
+  }
+  .phone__row input:focus {
+    outline: none;
+  }
+</style>
+
+<script>
+  import { byIso, nationalDigits, formatNational, placeholderFor } from '../../lib/phone';
+
+  document.querySelectorAll<HTMLElement>('[data-phone]').forEach((box) => {
+    const select = box.querySelector<HTMLSelectElement>('[data-phone-country]')!;
+    const shown = box.querySelector<HTMLElement>('[data-phone-shown]')!;
+    const local = box.querySelector<HTMLInputElement>('[data-phone-local]')!;
+    const full = box.querySelector<HTMLInputElement>('[data-phone-full]')!;
+
+    const sync = () => {
+      const c = byIso(select.value);
+      const d = nationalDigits(local.value, c);
+      local.value = formatNational(d, c);
+      full.value = d ? `+${c.code} ${local.value}` : '';
+      local.setCustomValidity(d && d.length < c.min ? `Номер має містити ${c.min === c.max ? c.min : `${c.min}–${c.max}`} цифр` : '');
+    };
+    const setCountry = () => {
+      const c = byIso(select.value);
+      shown.textContent = `${c.flag} +${c.code}`;
+      local.placeholder = placeholderFor(c);
+      sync();
+    };
+
+    select.addEventListener('change', () => {
+      setCountry();
+      local.focus();
+    });
+    local.addEventListener('input', sync);
+    // Відновлення чернетки / скидання форми
+    box.closest('form')?.addEventListener('reset', () => setTimeout(() => { select.value = 'UA'; setCountry(); }));
+    box.closest('form')?.addEventListener('phone:restore', ((e: CustomEvent<string>) => {
+      const m = /^\+(\d+)\s*(.*)$/.exec(e.detail || '');
+      if (!m) return;
+      const c = [...select.options].map((o) => byIso(o.value)).find((x) => x.code === m[1]);
+      if (c) select.value = c.iso;
+      local.value = m[2];
+      setCountry();
+    }) as EventListener);
+    setCountry();
+  });
+</script>

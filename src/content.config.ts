@@ -204,7 +204,7 @@ const pages = defineCollection({
           firstName: z.string(),
           lastName: z.string(),
           phone: z.string(),
-          phonePlaceholder: z.string(),
+          phoneCountry: z.string(),
           email: z.string(),
           delivery: z.string(),
           deliveryOptions: z.array(z.object({ value: z.enum(['np-branch', 'np-courier', 'pickup']), label: z.string() })),
