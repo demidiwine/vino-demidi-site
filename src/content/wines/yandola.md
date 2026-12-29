@@ -8,7 +8,7 @@ sweetness: Сухе
 vintage: 2024
 price: 400
 rroId: 30715246
-hidden: false
+hidden: true
 volume: 0,75 л
 abv: 12,5%
 grapes: Сувіньє грі
