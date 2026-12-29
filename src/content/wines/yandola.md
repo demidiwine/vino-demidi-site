@@ -8,7 +8,7 @@ sweetness: Сухе
 vintage: 2025
 price: 500
 rroId: 32460297
-hidden: true
+hidden: false
 volume: 0,75 л
 abv: 13,4%
 grapes: Солярис
