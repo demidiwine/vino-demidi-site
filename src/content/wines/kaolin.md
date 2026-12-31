@@ -23,7 +23,7 @@ pairing:
   - Фрукти та десерти
 awards:
   - Wine&Spirits Ukraine 2024
-image: /images/wines/kaolin.png
+image: /images/wines/15.png
 imageAlt: Пляшка білого вина «Каолін» Vino Demidi
 order: 2
 ---
